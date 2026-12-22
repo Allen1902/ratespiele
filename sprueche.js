@@ -39,4 +39,17 @@ laugh:['Hihihi! Falsch! Nochmal, nochmal!','Harhar! Selbst mein Stein weiß mehr
 sulk:['Keiner weiß es. Die Punkte gehören jetzt mir. Ätsch.']}};
 L.frech.hint.push('Also, der Hinweis lautet. Wo war ich? Ach ja. Wer seid ihr?');
 L.frech.bored.push('Hat jemand meine Brille gesehen?');
-export{L,INTRO,EXTRA};
+// Begrüßung: erst freundlich, dann frech (e = ein Spieler, v = mehrere)
+const GRUSS={
+e:{frech:['Hallo, schön, dass wir etwas spielen.','Jetzt gebe ich dir den ersten Hinweis. Wenn ich mir dich so anschaue, werde ich wohl viele Hinweise geben müssen.'],
+nett:['Hallo, schön, dass wir etwas spielen.','Jetzt gebe ich dir den ersten Hinweis. Viel Spaß und viel Glück.']},
+v:{frech:['Hallo zusammen, schön, dass wir etwas spielen.','Jetzt gebe ich euch den ersten Hinweis. Wenn ich mir die Teilnehmer so anschaue, werde ich wohl viele Hinweise geben müssen.'],
+nett:['Hallo zusammen, schön, dass wir etwas spielen.','Jetzt gebe ich euch den ersten Hinweis. Viel Spaß und viel Glück.']}};
+const ANSAGE=['Hier ist Hinweis Nummer eins.','Achtung, jetzt kommt Hinweis Nummer zwei.','Aufgepasst, es folgt Hinweis Nummer drei.','Nun kommt Hinweis Nummer vier.','Und jetzt der letzte Hinweis, Nummer fünf.'];
+// Sprüche nach dem Hinweis
+const NACH={
+nett:['Na, habt ihr eine Idee?','Überlegt in Ruhe.','Ich bin gespannt.'],
+prof:['Na, klingelt es? Oder ist das nur der Tinnitus?','Ich sehe viele Fragezeichen und wenig Gehirn.','Lasst euch Zeit. Ich habe nur Jahrzehnte geforscht.','Das war eigentlich schon zu leicht. Eigentlich.','Ich sehe förmlich, wie es bei euch nicht arbeitet.'],
+lehr:['Und? Keine Meldung? Wie überraschend.','Diese Gesichter. Wie vor der Mathearbeit.','Das stand alles im Buch. Welches Buch, fragt ihr? Eben.','Denkt ruhig nach. Es wäre mal etwas Neues.'],
+gob:['Na, ihr Kartoffelköpfe? Keine Ahnung? Herrlich!','Hehe. Die gucken wie Frösche im Regen.','Ich verrate nichts. Außer ihr gebt mir Kekse.','So viel Grübeln. Gleich qualmen eure Ohren.']};
+export{L,INTRO,EXTRA,GRUSS,ANSAGE,NACH};

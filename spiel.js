@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createFiguren} from './figuren.js?v=5';
-import {L,INTRO,EXTRA} from './sprueche.js';
+import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=6';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz} from './netz.js';
@@ -17,24 +17,26 @@ let ctx,quellen=[],auftrag=0,tonAn=false;const clips={};
 const lade=u=>clips[u]||(clips[u]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})));
 function stille(){auftrag++;quellen.forEach(q=>{try{q.stop()}catch(e){}});quellen=[];try{speechSynthesis.cancel()}catch(e){}}
 async function sprich(z){
-  stille();if(!tonAn)return;
+  stille();const geschaetzt=z.teile.reduce((s,t)=>s+t[1].split('|').pop().length*.075+.6,0);if(!tonAn)return geschaetzt;
   const meins=auftrag,v=STIMME[z.figur];
-  const saetze=await lade(`voices/${v}/saetze.json`);
+  const saetze=await lade(`voices/${v}/saetze.json?v=6`);
   const person=z.pid!=null?await lade(`voices/${v}/p${z.pid}.json`):{};
   const bufs=[];
-  for(const [art,text] of z.teile){
+  for(const [art,text,pause=0] of z.teile){
     const c=art==='h'?person[text]:saetze[text];
-    if(c&&ctx)bufs.push(await ctx.decodeAudioData(Uint8Array.from(atob(c),x=>x.charCodeAt(0)).buffer));
+    if(c&&ctx)bufs.push([await ctx.decodeAudioData(Uint8Array.from(atob(c),x=>x.charCodeAt(0)).buffer),pause]);
     else bufs.push(text);
   }
-  if(meins!==auftrag)return;
+  if(meins!==auftrag)return geschaetzt;
   let ab=ctx?ctx.currentTime+.05:0;
   for(const b of bufs){
     if(typeof b==='string'){ // eigene Personen ohne Aufnahme: Vorlesefunktion
       const u=new SpeechSynthesisUtterance(b.split('|').pop());u.lang='de-DE';try{speechSynthesis.speak(u)}catch(e){}
-    }else{const q=ctx.createBufferSource();q.buffer=b;q.connect(ctx.destination);q.start(ab);quellen.push(q);ab+=b.duration+.15}
+    }else{const [puffer,pause]=b,q=ctx.createBufferSource();q.buffer=puffer;q.connect(ctx.destination);ab+=pause;q.start(ab);quellen.push(q);ab+=puffer.duration+.15}
   }
-  if(ctx)figuren?.talk(Math.max(0,ab-ctx.currentTime));
+  const sek=ctx?Math.max(0,ab-ctx.currentTime):0;
+  if(sek){figuren?.talk(sek);return sek}
+  return geschaetzt;
 }
 function tonStart(){ctx=ctx||new AudioContext();ctx.resume()}
 $('stumm').onclick=()=>{tonAn=!tonAn;$('stumm').setAttribute('aria-pressed',tonAn);if(tonAn)tonStart();else stille()};
@@ -110,7 +112,7 @@ function darstellen(z){
     if(figurJetzt!==z.figur){figurJetzt=z.figur;figuren.build(z.figur)}
     if(z.szene!==letzteSzene){figuren.setMood(z.mood);figuren.talk(Math.min(6,z.text.length*.065))}
   }
-  if(z.szene!==letzteSzene){letzteSzene=z.szene;$('bubble').textContent=z.text;sprich(z)}
+  if(z.szene!==letzteSzene){letzteSzene=z.szene;$('bubble').textContent=z.text;const p=sprich(z).catch(()=>4);if(istHost)G.spricht=p}
   const dran=z.buzzer===ich;
   $('buzz').disabled=!(z.phase==='hinweis'&&!z.gesperrt.includes(ich));
   $('buzz').textContent=z.buzzer&&!dran?`${z.spieler.find(p=>p.id===z.buzzer)?.name} antwortet`:z.gesperrt.includes(ich)?'Gesperrt bis zum nächsten Hinweis':'BUZZER';
@@ -128,9 +130,11 @@ function wartebild(){
 }
 
 // ---------- Spielleitung (nur Gastgeber) ----------
-let G,uhren=[];
+let G,uhren=[],lauf=0;
 const nach=(sek,f)=>uhren.push(setTimeout(f,sek*1000));
-const halt=()=>{uhren.forEach(clearTimeout);uhren=[]};
+const halt=()=>{lauf++;uhren.forEach(clearTimeout);uhren=[]};
+// f erst ausführen, wenn die Figur ausgesprochen hat, plus Pause
+function dann(pause,f){const meins=lauf;G.spricht.then(sek=>{if(meins===lauf)nach(sek+pause,f)})}
 const zufall=a=>a[Math.random()*a.length|0];
 const spruch=m=>{const f=G.figur;return zufall((G.ton==='frech'&&f!=='prof'?EXTRA[f]:L[G.ton])[m])};
 const S=(m,t)=>['s',`${m}|${t}`];
@@ -143,8 +147,9 @@ function spielStart(){
   const figur=$('figur').value;
   G={figur,ton:$('ton').value,von:+$('runden').value,runde:0,offen:PERSONEN.map((_,i)=>i).sort(()=>Math.random()-.5),z:{szene:G.z.szene,figur,gesperrt:[],von:+$('runden').value}};
   spieler.forEach(p=>p.punkte=0);
-  szene('hint',[S('hint',INTRO[figur])],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
-  nach(6,naechsteRunde);
+  const [hallo,los]=GRUSS[spieler.length>1?'v':'e'][G.ton];
+  szene('hint',[S('sag',hallo),S('hint',INTRO[figur]),[...S('sag',los),.6]],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
+  dann(1.5,naechsteRunde);
 }
 function naechsteRunde(){
   halt();
@@ -157,20 +162,29 @@ function naechsteRunde(){
 }
 function hinweis(){
   halt();G.idx++;
-  const p=PERSONEN[G.pid],letzter=G.idx===4,m=letzter?'hair':'hint';
-  szene(m,[S(m,spruch(m)),['h',p[3][G.idx]]],{hinweise:p[3].slice(0,G.idx+1),phase:'hinweis',pid:G.pid,buzzer:null,falsch:null,gesperrt:[],wert:5-G.idx});
-  warten();
+  const p=PERSONEN[G.pid],letzter=G.idx===4;
+  // 1. ansagen und Hinweis allein, 2. kurz warten, 3. erst dann der Spruch
+  szene('hint',[S('sag',ANSAGE[G.idx]),['h',p[3][G.idx],.8]],{hinweise:p[3].slice(0,G.idx+1),phase:'hinweis',pid:G.pid,buzzer:null,falsch:null,gesperrt:[],wert:5-G.idx});
+  dann(3.5,()=>{
+    if(letzter)szene('hair',[S('hair',spruch('hair'))]);
+    else szene(G.ton==='frech'?'laugh':'idle',[S('nach',zufall(NACH[G.ton==='frech'?G.figur:'nett']))]);
+    warten();
+  });
 }
 function warten(){
-  const p=PERSONEN[G.pid];
-  nach(10,()=>szene('bored',[S('bored',spruch('bored'))],{falsch:null}));
-  if(G.idx>=2&&G.idx<4)nach(15,()=>szene('rage',[S('rage',spruch('rage'))]));
-  nach(19,()=>G.idx<4?hinweis():aufloesen());
+  const weiter=()=>G.idx<4?hinweis():aufloesen();
+  dann(6,()=>{
+    szene('bored',[S('bored',spruch('bored'))],{falsch:null});
+    dann(4,()=>{
+      if(G.idx>=2&&G.idx<4){szene('rage',[S('rage',spruch('rage'))]);dann(3,weiter)}
+      else weiter();
+    });
+  });
 }
 function aufloesen(){
   halt();
-  szene('sulk',[S('sulk',spruch('sulk')),['h',`Es war ${PERSONEN[G.pid][0]}.`]],{phase:'pause',buzzer:null,falsch:null,wert:0});
-  nach(8,naechsteRunde);
+  szene('sulk',[S('sulk',spruch('sulk')),['h',`Es war ${PERSONEN[G.pid][0]}.`,.8]],{phase:'pause',buzzer:null,falsch:null,wert:0});
+  dann(3,naechsteRunde);
 }
 function buzz(id){
   if(G.z.phase!=='hinweis'||G.z.gesperrt.includes(id))return;
@@ -181,7 +195,7 @@ function buzz(id){
 function richtig(id,punkte){
   halt();const p=spieler.find(s=>s.id===id);p.punkte+=punkte;
   szene('joy',[S('joy',spruch('joy'))],{phase:'pause',buzzer:null,falsch:null,wert:0},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
-  nach(7,naechsteRunde);
+  dann(3,naechsteRunde);
 }
 function pruefe(id,antworten){
   if(G.z.phase!=='antwort'||G.z.buzzer!==id)return;
@@ -189,7 +203,7 @@ function pruefe(id,antworten){
   if(liste.some(a=>passt(a,PERSONEN[G.pid])))return richtig(id,5-G.idx);
   halt();const n=spieler.find(p=>p.id===id).name,m=Math.random()<.5?'cry':'laugh';
   szene(m,[S(m,spruch(m))],{phase:'pause',buzzer:null,gesperrt:[...G.z.gesperrt,id],falsch:liste.length?{id,name:n,gesagt:liste[0],punkte:5-G.idx}:null},n+'! ');
-  nach(7,()=>{
+  dann(2,()=>{
     if(spieler.every(p=>G.z.gesperrt.includes(p.id))){G.idx<4?hinweis():aufloesen();return}
     G.z.phase='hinweis';G.z.falsch=null;sende();warten();
   });
@@ -207,7 +221,7 @@ function entferne(id){
   if(!conns[id])return;
   punktestand[id]=spieler.find(p=>p.id===id)?.punkte||0;
   delete conns[id];spieler=spieler.filter(p=>p.id!==id);
-  if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();warten()}
+  if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();G.spricht=Promise.resolve(0);warten()}
   sende();
 }
 function vonSpieler(id,m){
