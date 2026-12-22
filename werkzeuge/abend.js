@@ -39,10 +39,11 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  await shot(g[0],'8'); await g[0].click('#buzz');await g[0].fill('#text','Quatsch');await g[0].click('#antwort .zeile button');
  await h.waitForFunction(()=>/Berta trinkt 1 Schluck/.test(document.querySelector('#trinkt').textContent));console.log('falsch ok');
  await h.waitForSelector('#gilt:not([hidden])');await shot(h,'7');
- await h.click("#gilt");await g[1].waitForFunction(()=>/Berta verteilt 3 Schlucke/.test(document.querySelector('#trinkt').textContent));console.log('gilt ok');
+ await h.click("#gilt");for(const [k,w] of [[0,'Berta'],[1,'Du'],[2,'Berta']]){const p=[h,...g][k];await p.waitForSelector('#treffer:not([hidden])',{timeout:3000});assert.equal(await p.textContent('#trefferwer'),`${w} ${w==='Du'?'hast':'hat'} es gewusst`)}assert(!(await g[0].isVisible('#verteilen')));await h.waitForTimeout(900);await shot(h,'r1');await shot(g[0],'r2');console.log('treffer ok');
+ await g[1].waitForFunction(()=>/Berta verteilt 3 Schlucke/.test(document.querySelector('#trinkt').textContent));console.log('gilt ok');
  // Verteilen: Berta waehlt Carla, danach Zufall mit nur einer moeglichen Runde
  await g[1].evaluate(()=>{window.vib=[];Object.defineProperty(navigator,'vibrate',{value:x=>{vib.push(x);return true},configurable:true})});
- assert(!(await h.isVisible('#verteilen')));await shot(g[0],'v1');
+ assert(!(await h.isVisible('#verteilen')));assert(!(await h.isVisible('#treffer')));await g[0].waitForSelector('#verteilen:not([hidden])');await shot(g[0],'v1');
  await g[0].click('#verteilenliste button:has-text("Carla")');
  await g[1].waitForSelector('#alarm:not([hidden])');assert.equal(await g[1].evaluate(()=>vib.length),1);assert(!(await h.isVisible('#alarm'))&&!(await g[0].isVisible('#alarm')));
  await g[1].waitForTimeout(1700);await shot(g[1],'v2');console.log(await g[1].textContent('#alarmtext'));

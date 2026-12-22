@@ -107,3 +107,21 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
 #alarm.blinkt::before{animation:fuellen .9s cubic-bezier(.3,.7,.3,1) both,blinken 1s steps(1) .9s 5}
 @keyframes blinken{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#alarm::before,#alarm.blinkt::before{animation:none}}
+
+/* Richtig!: goldene Strahlen auf Schwarz, Konfetti */
+#treffer{position:fixed;inset:0;z-index:9;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz)}
+#treffer::before{content:"";position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--gold) 17%,transparent) 0 9deg,transparent 9deg 20deg);
+  -webkit-mask:radial-gradient(#000,transparent 42%);mask:radial-gradient(#000,transparent 42%);animation:strahlen 24s linear infinite}
+#treffer>*{position:relative}
+#treffer h1{font-size:min(19vw,84px);margin:0 0 20px;text-shadow:0 4px 18px #000;animation:auftritt .5s cubic-bezier(.2,1.5,.4,1) both}#treffer h1::after{margin:18px auto 0;width:72px}
+#trefferwer{font-size:24px}
+#trefferloesung{font:400 min(9.5vw,40px)/1.15 Yeseva,Georgia,serif;margin:8px 0 16px}
+#trefferpunkte{font-size:22px;font-weight:700;color:var(--gold)}
+#konfetti{position:absolute!important;inset:0;pointer-events:none}
+#konfetti i{position:absolute;top:-24px;background:var(--gold);animation:fallen 2.4s ease-in both}
+#konfetti i:nth-child(3n){background:var(--goldhell)}#konfetti i:nth-child(5n){background:var(--rot)}
+@keyframes strahlen{to{transform:rotate(360deg)}}
+@keyframes auftritt{from{transform:scale(.4);opacity:0}}
+@keyframes fallen{to{transform:translate(var(--weg),110vh) rotate(var(--dreh)) rotateX(var(--dreh))}}
+@media (prefers-reduced-motion:reduce){#treffer::before,#treffer h1{animation:none}#konfetti{display:none}}

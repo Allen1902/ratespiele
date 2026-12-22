@@ -6,6 +6,7 @@ import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
 import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=16';
 import {alarm} from './alarm.js?v=15';
+import {zeigeTreffer} from './treffer.js?v=20';
 import {starteNochNie} from './nochnie.js?v=14';
 
 const $=id=>document.getElementById(id);
@@ -71,6 +72,7 @@ function oeffneAnsicht(){
 }
 function darstellen(z){
   zustand=z;alarm(z.trinker,ich,ctx);
+  if(z.treffer)stille();zeigeTreffer(z.treffer,ich,tonAn&&ctx);
   if(z.phase==='lobby'){if(istHost)lobbyAnzeige();else wartebild();return}
   wachBleiben();
   $('neu').hidden=z.phase!=='ende';
@@ -152,7 +154,7 @@ const spruch=m=>{const f=G.figur;return zufall((EXTRA[f]||L)[m])};
 const S=(m,t)=>['s',`${m}|${t}`];
 function sende(){const z={...G.z,spieler:spieler.map(({id,name,punkte})=>({id,name,punkte}))};Object.values(conns).forEach(c=>c.send(z));darstellen(z)}
 function szene(mood,teile,extra={},vorweg=''){
-  G.z={...G.z,trinkt:'',verteiler:null,trinker:null,...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
+  G.z={...G.z,trinkt:'',verteiler:null,trinker:null,treffer:null,...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
 }
 // Zurück in die Lobby. wahl: ID des gewählten Spiels oder null, solange der Gastgeber in der Liste ist
 function lobby(wahl){
@@ -226,8 +228,15 @@ function buzz(id){
 function richtig(id,punkte){
   halt();const p=spieler.find(s=>s.id===id);p.punkte+=punkte;
   // Früher Treffer: mehr Schlucke zum Verteilen (3, 3, 2, 2, 1)
-  const n=Math.ceil((punkte+1)/2),verteilt=spieler.length>1;
-  belohnen('treffer',{phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:verteilt?`${p.name} verteilt ${schlucke(n)}.`:'',verteiler:verteilt?{id,n}:null},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
+  const n=Math.ceil((punkte+1)/2);
+  // Erst "Richtig!" auf allen Handys, danach Belohnung und Auswahl, wer trinkt
+  alarmNr++;G.z={...G.z,phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:'',treffer:{id,nr:alarmNr,name:p.name,loesung:PERSONEN[G.pid][0],punkte}};sende();
+  nach(4,()=>nachTreffer(p,n));
+}
+function nachTreffer(p,n){
+  const id=p.id,verteilt=spieler.length>1;
+  if(!spieler.includes(p))return naechsteRunde();
+  belohnen('treffer',{phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:verteilt?`${p.name} verteilt ${schlucke(n)}.`:'',verteiler:verteilt?{id,n}:null},`${p.name}! `);
   if(verteilt)dann(30,()=>verteilen(id,null));else dann(3,naechsteRunde);
 }
 // ziel: ID einer anderen Person, sonst entscheidet der Zufall
