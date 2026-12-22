@@ -22,6 +22,9 @@
 - spiel.js: Ablauf und Spielregeln "Wer bin ich?"
 - netz.js: Verbindung der Handys
 - voices/: Sprachaufnahmen der Witze (künstlich erzeugt) und Lachen (CC0)
+- bilder.js, bilder/: Bilder und Clips mit Quellen und Lizenzen (Muster, noch nicht im Spiel)
+- listen/: nummerierte Listen der Sätze und Witze
+- STAND.md, VERLAUF.md: Stand und Entscheidungen
 - stimmen/: Hörproben aller Stimmen für spätere Spiele
 
 Neue Witze liest das Handy mit seiner Vorlesefunktion vor, bis neue Aufnahmen erzeugt sind.
