@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=7';
+import {createFiguren} from './figuren.js?v=8';
 import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=6';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
@@ -43,6 +43,7 @@ $('stumm').onclick=()=>{tonAn=!tonAn;$('stumm').setAttribute('aria-pressed',tonA
 // ---------- Ansicht ----------
 let figuren,figurJetzt;
 function starteAnsicht(){
+  const mix=(a,b,k)=>a+(b-a)*k;let nah=0;
   const box=$('stage'),buehne=new THREE.Group();
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
   r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);sc.add(buehne);
@@ -50,10 +51,10 @@ function starteAnsicht(){
   r.setAnimationLoop(ms=>{
     const w=box.clientWidth,h=box.clientHeight;if(!w)return;
     r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
-    // fester Blick, auf schmalen Bildschirmen weiter weg, damit die Figur ganz zu sehen ist
-    const weit=8.2*Math.max(1,.95/cam.aspect);
-    cam.position.set(0,2.8,weit);cam.lookAt(0,1.5,0);
-    figuren.update(ms);r.render(sc,cam);
+    // Bei Sprüchen fährt die Kamera näher ans Gesicht
+    const eng=Math.max(1,.82/cam.aspect),weit=mix(5.9,4.3,nah)*eng;
+    cam.position.set(0,mix(2.35,2.45,nah),weit);cam.lookAt(0,mix(1.75,2.05,nah),0);
+    nah=figuren.update(ms,cam.position);r.render(sc,cam);
   });
 }
 
@@ -75,7 +76,7 @@ function darstellen(z){
   $('hinweise').replaceChildren(...(z.hinweise||[]).map(h=>li(h)));
   $('punkte').replaceChildren(...[...z.spieler].sort((a,b)=>b.punkte-a.punkte).map(p=>li(p.name,p.punkte)));
   if(figuren){
-    if(figurJetzt!==z.figur){figurJetzt=z.figur;figuren.build(z.figur)}
+    if(figurJetzt!==z.figur){figurJetzt=z.figur;figuren.build(z.figur);$('stage').dataset.figur=z.figur}
     if(z.szene!==letzteSzene){figuren.setMood(z.mood);figuren.talk(Math.min(6,z.text.length*.065))}
   }
   if(z.szene!==letzteSzene){letzteSzene=z.szene;$('bubble').textContent=z.text;const p=sprich(z).catch(()=>4);if(istHost)G.spricht=p}
@@ -114,7 +115,7 @@ function spielStart(){
   G={figur,ton:$('ton').value,von:+$('runden').value,runde:0,offen:PERSONEN.map((_,i)=>i).sort(()=>Math.random()-.5),z:{szene:G.z.szene,figur,gesperrt:[],von:+$('runden').value}};
   spieler.forEach(p=>p.punkte=0);
   const [hallo,los]=GRUSS[spieler.length>1?'v':'e'][G.ton];
-  szene('hint',[S('sag',hallo),S('hint',INTRO[figur]),[...S('sag',los),.6]],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
+  szene('hallo',[S('sag',hallo),S('hint',INTRO[figur]),[...S('sag',los),.6]],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
   dann(1.5,naechsteRunde);
 }
 function naechsteRunde(){
@@ -133,7 +134,7 @@ function hinweis(){
   szene('hint',[S('sag',ANSAGE[G.idx]),['h',p[3][G.idx],.8]],{hinweise:p[3].slice(0,G.idx+1),phase:'hinweis',pid:G.pid,buzzer:null,falsch:null,gesperrt:[],wert:5-G.idx});
   dann(3.5,()=>{
     if(letzter)szene('hair',[S('hair',spruch('hair'))]);
-    else szene(G.ton==='frech'?'laugh':'idle',[S('nach',zufall(NACH[G.ton==='frech'?G.figur:'nett']))]);
+    else szene(G.ton==='frech'?'frech':'idle',[S('nach',zufall(NACH[G.ton==='frech'?G.figur:'nett']))]);
     warten();
   });
 }
