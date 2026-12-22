@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratefiguren: Wer bin ich?</title>
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body>
+<main>
+<section id="s-start">
+  <h1>Wer bin ich?</h1>
+  <input id="name" placeholder="Dein Name" maxlength="14" aria-label="Dein Name">
+  <button id="host" class="voll">Spiel eröffnen</button>
+  <button id="join" class="voll" hidden>Mitspielen</button>
+  <p><a href="marker.png" target="_blank">Marker öffnen und ausdrucken</a></p>
+  <p id="info" role="status"></p>
+</section>
+
+<section id="s-lobby" hidden>
+  <h1>Mitspieler</h1>
+  <div id="hostbox" hidden>
+    <div id="qr"></div>
+    <p><a id="link"></a></p>
+    <label>Figur<select id="figur"><option value="prof">Professor</option><option value="lehr">Lehrerin</option><option value="gob">Goblin</option></select></label>
+    <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <label>Ton der Sprüche<select id="ton"><option value="frech">Frech</option><option value="nett">Nett</option></select></label>
+  </div>
+  <ul id="liste"></ul>
+  <label class="zeile"><input type="checkbox" id="ar" checked> Mit Marker und Kamera</label>
+  <button id="bereit" class="voll">Kamera starten</button>
+  <button id="los" class="voll" hidden>Spiel starten</button>
+</section>
+
+<section id="s-spiel" hidden>
+  <div class="kopf"><span id="runde"></span><span id="wert"></span></div>
+  <div id="stage"></div>
+  <div id="bubble" aria-live="polite"></div>
+  <button id="buzz" class="voll" disabled>BUZZER</button>
+  <form id="antwort" hidden>
+    <button type="button" id="mikro" class="voll">Namen sagen</button>
+    <div class="zeile"><input id="text" placeholder="oder tippen" aria-label="Antwort tippen"><button>OK</button></div>
+  </form>
+  <button id="gilt" class="voll" hidden></button>
+  <ol id="hinweise"></ol>
+  <button id="neu" class="voll" hidden>Neues Spiel</button>
+  <ul id="punkte"></ul>
+  <button id="stumm" aria-pressed="false">Ton auf diesem Handy</button>
+</section>
+</main>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>

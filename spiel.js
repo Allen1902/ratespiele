@@ -1,0 +1,252 @@
+import * as THREE from 'three';
+import {createFiguren} from './figuren.js';
+import {L,INTRO,EXTRA} from './sprueche.js';
+import PERSONEN from './personen.js';
+import {passt} from './antwort.js';
+
+const $=id=>document.getElementById(id);
+const zeige=id=>['s-start','s-lobby','s-spiel'].forEach(s=>$(s).hidden=s!==id);
+const raum=new URLSearchParams(location.search).get('raum');
+const PREFIX='ratefiguren-';
+const STIMME={prof:'karlsson',lehr:'kerstin',gob:'quietsch'};
+let istHost=false,peer,hostConn,ich='host',spieler=[],conns={},zustand=null;
+
+// ---------- Ton (nur dort, wo er eingeschaltet ist) ----------
+let ctx,quellen=[],auftrag=0,tonAn=false;const clips={};
+const lade=u=>clips[u]||(clips[u]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})));
+function stille(){auftrag++;quellen.forEach(q=>{try{q.stop()}catch(e){}});quellen=[];try{speechSynthesis.cancel()}catch(e){}}
+async function sprich(z){
+  stille();if(!tonAn)return;
+  const meins=auftrag,v=STIMME[z.figur];
+  const saetze=await lade(`voices/${v}/saetze.json`);
+  const person=z.pid!=null?await lade(`voices/${v}/p${z.pid}.json`):{};
+  const bufs=[];
+  for(const [art,text] of z.teile){
+    const c=art==='h'?person[text]:saetze[text];
+    if(c&&ctx)bufs.push(await ctx.decodeAudioData(Uint8Array.from(atob(c),x=>x.charCodeAt(0)).buffer));
+    else bufs.push(text);
+  }
+  if(meins!==auftrag)return;
+  let ab=ctx?ctx.currentTime+.05:0;
+  for(const b of bufs){
+    if(typeof b==='string'){ // eigene Personen ohne Aufnahme: Vorlesefunktion
+      const u=new SpeechSynthesisUtterance(b.split('|').pop());u.lang='de-DE';try{speechSynthesis.speak(u)}catch(e){}
+    }else{const q=ctx.createBufferSource();q.buffer=b;q.connect(ctx.destination);q.start(ab);quellen.push(q);ab+=b.duration+.15}
+  }
+  if(ctx)figuren?.talk(Math.max(0,ab-ctx.currentTime));
+}
+function tonStart(){ctx=ctx||new AudioContext();ctx.resume()}
+$('stumm').onclick=()=>{tonAn=!tonAn;$('stumm').setAttribute('aria-pressed',tonAn);if(tonAn)tonStart();else stille()};
+
+// ---------- Ansicht ----------
+let figuren,figurJetzt,dreh=0;
+async function starteAnsicht(mitAR){
+  const box=$('stage'),buehne=new THREE.Group();
+  if(mitAR){
+    const {MindARThree}=await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
+    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind',uiScanning:'no',uiLoading:'no',uiError:'no'});
+    const anker=ar.addAnchor(0),halter=new THREE.Group();
+    const suche=document.createElement('p');suche.id='suche';suche.textContent='Richte die Kamera auf den Marker';box.appendChild(suche);
+    anker.onTargetFound=()=>suche.hidden=true;anker.onTargetLost=()=>suche.hidden=false;
+    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.24);halter.add(buehne);anker.group.add(halter);
+    figuren=createFiguren(THREE,buehne);
+    await ar.start();
+    const lage=new THREE.Vector3();
+    ar.renderer.setAnimationLoop(ms=>{
+      // Figur zum Betrachter drehen
+      if(anker.group.visible){halter.updateWorldMatrix(true,false);lage.set(0,0,0);halter.worldToLocal(lage);const ziel=Math.atan2(lage.x,lage.z);buehne.rotation.y+=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y))*.05}
+      figuren.update(ms);ar.renderer.render(ar.scene,ar.camera);
+    });
+  }else{
+    const r=new THREE.WebGLRenderer({antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+    r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);sc.add(buehne);
+    figuren=createFiguren(THREE,buehne);
+    let x=null;box.onpointerdown=e=>x=e.clientX;box.onpointermove=e=>{if(x!==null){dreh+=(e.clientX-x)*.01;x=e.clientX}};box.onpointerup=box.onpointercancel=()=>x=null;
+    r.setAnimationLoop(ms=>{
+      const w=box.clientWidth,h=box.clientHeight;if(!w)return;
+      r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+      cam.position.set(Math.sin(dreh)*8.2,2.8,Math.cos(dreh)*8.2);cam.lookAt(0,1.5,0);
+      figuren.update(ms);r.render(sc,cam);
+    });
+  }
+}
+
+// ---------- Anzeige des Spielstands (alle Handys) ----------
+let letzteSzene=-1,letzteRunde='';
+function darstellen(z){
+  if(z.phase==='zurueck'){zeige('s-lobby');return}
+  zustand=z;
+  if(z.phase==='lobby'){liste(z.spieler);return}
+  zeige('s-spiel');
+  $('runde').textContent=z.phase==='ende'?'Spielende':`Runde ${z.runde} von ${z.von}`;
+  $('wert').textContent=z.wert?`Für ${z.wert} ${z.wert===1?'Punkt':'Punkte'}`:'';
+  $('hinweise').replaceChildren(...(z.hinweise||[]).map(h=>li(h)));
+  $('punkte').replaceChildren(...[...z.spieler].sort((a,b)=>b.punkte-a.punkte).map(p=>li(p.name,p.punkte)));
+  if(figuren){
+    if(figurJetzt!==z.figur){figurJetzt=z.figur;figuren.build(z.figur)}
+    if(z.szene!==letzteSzene){figuren.setMood(z.mood);figuren.talk(Math.min(6,z.text.length*.065))}
+  }
+  if(z.szene!==letzteSzene){letzteSzene=z.szene;$('bubble').textContent=z.text;sprich(z)}
+  const dran=z.buzzer===ich;
+  $('buzz').disabled=!(z.phase==='hinweis'&&!z.gesperrt.includes(ich));
+  $('buzz').textContent=z.buzzer&&!dran?`${z.spieler.find(p=>p.id===z.buzzer)?.name} antwortet`:z.gesperrt.includes(ich)?'Gesperrt bis zum nächsten Hinweis':'BUZZER';
+  if(dran&&$('antwort').hidden){$('text').value='';$('mikro').textContent='Namen sagen'}
+  $('antwort').hidden=!dran;
+  $('gilt').hidden=!(istHost&&z.falsch);
+  if(z.falsch)$('gilt').textContent=`Gilt doch: ${z.falsch.name} sagte „${z.falsch.gesagt}“`;
+  $('neu').hidden=!(istHost&&z.phase==='ende');
+}
+function li(a,b=''){const e=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;e.append(x,y);return e}
+function liste(s){$('liste').replaceChildren(...s.map(p=>li(p.name,p.bereit?'bereit':'wartet')))}
+
+// ---------- Spielleitung (nur Gastgeber) ----------
+let G,uhren=[];
+const nach=(sek,f)=>uhren.push(setTimeout(f,sek*1000));
+const halt=()=>{uhren.forEach(clearTimeout);uhren=[]};
+const zufall=a=>a[Math.random()*a.length|0];
+const spruch=m=>{const f=G.figur;return zufall((G.ton==='frech'&&f!=='prof'?EXTRA[f]:L[G.ton])[m])};
+const S=(m,t)=>['s',`${m}|${t}`];
+function sende(){const z={...G.z,spieler:spieler.map(({id,name,punkte,bereit})=>({id,name,punkte,bereit}))};Object.values(conns).forEach(c=>c.open&&c.send(z));darstellen(z)}
+function szene(mood,teile,extra={},vorweg=''){
+  G.z={...G.z,...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
+}
+const lobby=()=>{if(!G||G.z.phase==='lobby'){G={z:{phase:'lobby',szene:0}};sende()}else sende()};
+function spielStart(){
+  const figur=$('figur').value;
+  G={figur,ton:$('ton').value,von:+$('runden').value,runde:0,offen:PERSONEN.map((_,i)=>i).sort(()=>Math.random()-.5),z:{szene:G.z.szene,figur,gesperrt:[],von:+$('runden').value}};
+  spieler.forEach(p=>p.punkte=0);
+  szene('hint',[S('hint',INTRO[figur])],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
+  nach(6,naechsteRunde);
+}
+function naechsteRunde(){
+  halt();
+  if(G.runde>=G.von||!G.offen.length){
+    const best=Math.max(...spieler.map(p=>p.punkte));
+    const sieger=spieler.filter(p=>p.punkte===best).map(p=>p.name).join(' und ');
+    szene('joy',[S('joy',spruch('joy'))],{phase:'ende',hinweise:[],buzzer:null,falsch:null,wert:0,pid:null},`Gewonnen: ${sieger}. `);return;
+  }
+  G.runde++;G.pid=G.offen.pop();G.idx=-1;G.z.runde=G.runde;hinweis();
+}
+function hinweis(){
+  halt();G.idx++;
+  const p=PERSONEN[G.pid],letzter=G.idx===4,m=letzter?'hair':'hint';
+  szene(m,[S(m,spruch(m)),['h',p[3][G.idx]]],{hinweise:p[3].slice(0,G.idx+1),phase:'hinweis',pid:G.pid,buzzer:null,falsch:null,gesperrt:[],wert:5-G.idx});
+  warten();
+}
+function warten(){
+  const p=PERSONEN[G.pid];
+  nach(10,()=>szene('bored',[S('bored',spruch('bored'))],{falsch:null}));
+  if(G.idx>=2&&G.idx<4)nach(15,()=>szene('rage',[S('rage',spruch('rage'))]));
+  nach(19,()=>G.idx<4?hinweis():aufloesen());
+}
+function aufloesen(){
+  halt();
+  szene('sulk',[S('sulk',spruch('sulk')),['h',`Es war ${PERSONEN[G.pid][0]}.`]],{phase:'pause',buzzer:null,falsch:null,wert:0});
+  nach(8,naechsteRunde);
+}
+function buzz(id){
+  if(G.z.phase!=='hinweis'||G.z.gesperrt.includes(id))return;
+  halt();const n=spieler.find(p=>p.id===id).name;
+  szene('bored',[S('bored','Na dann. Sag den Namen.')],{phase:'antwort',buzzer:id,falsch:null},n+'! ');
+  nach(15,()=>pruefe(id,''));
+}
+function richtig(id,punkte){
+  halt();const p=spieler.find(s=>s.id===id);p.punkte+=punkte;
+  szene('joy',[S('joy',spruch('joy'))],{phase:'pause',buzzer:null,falsch:null,wert:0},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
+  nach(7,naechsteRunde);
+}
+function pruefe(id,antworten){
+  if(G.z.phase!=='antwort'||G.z.buzzer!==id)return;
+  const liste=[].concat(antworten).filter(Boolean).map(a=>String(a).slice(0,80));
+  if(liste.some(a=>passt(a,PERSONEN[G.pid])))return richtig(id,5-G.idx);
+  halt();const n=spieler.find(p=>p.id===id).name,m=Math.random()<.5?'cry':'laugh';
+  szene(m,[S(m,spruch(m))],{phase:'pause',buzzer:null,gesperrt:[...G.z.gesperrt,id],falsch:liste.length?{id,name:n,gesagt:liste[0],punkte:5-G.idx}:null},n+'! ');
+  nach(7,()=>{
+    if(spieler.every(p=>G.z.gesperrt.includes(p.id))){G.idx<4?hinweis():aufloesen();return}
+    G.z.phase='hinweis';G.z.falsch=null;sende();warten();
+  });
+}
+function befehl(id,m){
+  if(m.art==='bereit'){const p=spieler.find(s=>s.id===id);if(p){p.bereit=true;sende()}}
+  if(m.art==='buzz'&&G.z.phase!=='lobby')buzz(id);
+  if(m.art==='antwort'&&G.z.phase!=='lobby')pruefe(id,m.liste);
+}
+const an=m=>istHost?befehl('host',m):hostConn?.open&&hostConn.send(m);
+
+// ---------- Verbindung ----------
+const name_=()=>$('name').value.trim().slice(0,14);
+function eroeffnen(){
+  const code=Math.random().toString(36).slice(2,8);
+  peer=new Peer(PREFIX+code);
+  peer.on('error',e=>$('info').textContent='Verbindung fehlgeschlagen: '+e.type);
+  peer.on('open',()=>{
+    istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);
+    spieler=[{id:'host',name:name_()||'Gastgeber',punkte:0}];
+    const url=location.origin+location.pathname+'?raum='+code;
+    const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
+    $('link').textContent=url;$('link').href=url;$('hostbox').hidden=false;zeige('s-lobby');lobby();
+  });
+  peer.on('connection',c=>{
+    c.on('data',m=>{
+      if(!m||typeof m!=='object')return;
+      if(m.art==='neu'){
+        if(spieler.length>=4||G.z.phase!=='lobby'){c.send({phase:'voll'});return}
+        conns[c.peer]=c;spieler.push({id:c.peer,name:String(m.name||'').slice(0,14)||'Spieler '+(spieler.length+1),punkte:0});
+        c.send({du:c.peer});sende();
+      }else if(conns[c.peer])befehl(c.peer,m);
+    });
+    c.on('close',()=>{
+      if(!conns[c.peer])return;delete conns[c.peer];
+      const war=G.z.buzzer===c.peer;spieler=spieler.filter(p=>p.id!==c.peer);
+      if(war){G.z.phase='hinweis';G.z.buzzer=null;halt();warten()}
+      sende();
+    });
+  });
+}
+function beitreten(){
+  $('info').textContent='Verbinde ...';
+  peer=new Peer();
+  peer.on('error',e=>$('info').textContent='Verbindung fehlgeschlagen: '+e.type);
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+raum,{reliable:true});
+    hostConn.on('open',()=>{hostConn.send({art:'neu',name:name_()});zeige('s-lobby')});
+    hostConn.on('data',m=>{
+      if(m.du){ich=m.du;return}
+      if(m.phase==='voll'){zeige('s-start');$('info').textContent='Das Spiel ist voll oder läuft schon.';return}
+      darstellen(m);
+    });
+    hostConn.on('close',()=>{zeige('s-start');$('info').textContent='Verbindung zum Gastgeber verloren.'});
+  });
+}
+
+// ---------- Bedienung ----------
+if(raum){$('join').hidden=false;$('host').hidden=true}
+$('host').onclick=()=>{tonStart();eroeffnen()};
+$('join').onclick=()=>{$('join').disabled=true;beitreten()};
+$('bereit').onclick=async()=>{
+  $('bereit').disabled=true;$('bereit').textContent='Lädt ...';tonStart();
+  navigator.wakeLock?.request('screen').catch(()=>{});
+  zeige('s-spiel'); // AR braucht eine sichtbare Fläche
+  try{await starteAnsicht($('ar').checked)}
+  catch(e){console.error(e);$('stage').replaceChildren();await starteAnsicht(false);alert('Die Kamera konnte nicht gestartet werden. Es geht ohne Marker weiter.')}
+  figurJetzt='prof';
+  if(!zustand||zustand.phase==='lobby')zeige('s-lobby');else{letzteSzene=-1;darstellen(zustand)}
+  $('bereit').textContent='Ansicht bereit';$('ar').disabled=true;
+  if(istHost)$('los').hidden=false;
+  an({art:'bereit'});
+};
+$('los').onclick=spielStart;
+$('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
+$('buzz').onclick=()=>an({art:'buzz'});
+$('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
+$('gilt').onclick=()=>{const f=G.z.falsch;if(f){G.z.gesperrt=[];richtig(f.id,f.punkte)}};
+$('mikro').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('mikro').textContent='Keine Spracheingabe, bitte tippen';return}
+  stille();const r=new SR();r.lang='de-DE';r.maxAlternatives=5;
+  $('mikro').textContent='Ich höre ...';
+  r.onresult=e=>{const liste=[...e.results[0]].map(a=>a.transcript);$('mikro').textContent='Verstanden: '+liste[0];an({art:'antwort',liste})};
+  r.onerror=()=>$('mikro').textContent='Nicht verstanden. Nochmal';
+  r.onend=()=>{if($('mikro').textContent==='Ich höre ...')$('mikro').textContent='Nichts gehört. Nochmal'};
+  r.start();
+};
