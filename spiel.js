@@ -6,8 +6,8 @@ import {SPIELE,VARIANTEN,varianten,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from '.
 import {alarm} from './alarm.js?v=15';
 import {zeigeTreffer} from './treffer.js?v=20';
 import {starteNochNie} from './nochnie.js?v=23';
-import {stimmeBereit,sprich,stille} from './stimme.js?v=25';
-import {starteNichtLachen} from './nichtlachen.js?v=25';
+import {stimmeBereit,sprich,lache,stille} from './stimme.js?v=26';
+import {starteNichtLachen} from './nichtlachen.js?v=26';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie','s-lachen'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&['s-spiel','s-nie','s-lachen'].includes(id))};
@@ -134,7 +134,7 @@ function lachenStart(){
   G={z:{phase:'pause',szene:G.z.szene,spiel:'lachen'}};stimmeBereit(variante_());
   G.lachen=starteNichtLachen({von:+$('runden').value,variante:variante_(),
     zeige:w=>{G.witz=w;G.z.phase=w.phase==='ende'?'ende':'pause';sende()},
-    sage:(texte,pause,danach)=>sprich(ctx,texte,pause).then(fertig=>{if(fertig)danach()})});
+    sage:(texte,pause,danach)=>sprich(ctx,texte,pause).then(fertig=>{if(fertig){danach();lache(ctx)}})});
 }
 // ---------- Trinkregeln "Wer bin ich?" ----------
 let alarmNr=Date.now();

@@ -4,7 +4,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Anwendung "Spieleabend"
 - Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
-- Live: https://allen1902.github.io/ratespiele/?v=25 (bei Änderungen die Versionsnummern in index.html, spiel.js und den Importen erhöhen)
+- Live: https://allen1902.github.io/ratespiele/?v=26 (bei Änderungen die Versionsnummern in index.html, spiel.js und den Importen erhöhen)
 - Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
 - Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
 - Design: Bar am späten Abend, Schwarz und Gold, Rot für Buzzer und Karten, alles sehr dunkel, Gold nur als Linie und Schrift, viel Tiefe und Kontrast (Wunsch von Allen, Freigabe steht noch aus) oben in stil.css, Schriften in schriften/ (freie Lizenz). Stimmung über Licht, Farbe und Texte
@@ -16,11 +16,11 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 ## Spiel "Nicht lachen!" (nichtlachen.js, Witze in witze.js, Stimme in stimme.js)
 - Läuft nur auf dem Handy des Gastgebers (Wunsch von Allen): kein Einladen, kein Antippen, kein Alarm auf anderen Handys. Verbundene Handys zeigen nur einen Hinweis
 - Alle nehmen einen kleinen Schluck Wasser in den Mund (im Sitzen), das Handy erzählt Witze. Wer lacht, trinkt, die Runde passt selbst auf. Der Gastgeber tippt auf "Nächster Witz"
-- Endet der Aufbau mit einer Frage, kommt die Pointe nach 4 Sekunden, sonst nach 1,2. Sie steht erst da, wenn die Stimme sie gesprochen hat
+- Endet der Aufbau mit einer Frage, kommt die Pointe nach 3 Sekunden, sonst nach 1,2. Sie steht erst da, wenn die Stimme sie gesprochen hat
 - 190 Witze, vorläufig: Lustig 45 (Flachwitze, richtige Witze), Chuck Norris 105 (97 nach Allens Liste, in eigenen Worten), Erotisch 40. Allen streicht und ergänzt noch
 - Chuck Norris ist am 19.3.2026 gestorben, Witze über seinen Tod bleiben draußen
-- Die Variante Chuck Norris ist noch nicht vertont, das Handy liest vor. Eine lebendigere Stimme ist in Auswahl
-- Stimme: "kerstin" (Piper, Trainingsdaten CC0), Wahl von Allen. Nach Änderungen an witze.js: werkzeuge/vertonen.py. Ohne Aufnahme liest das Handy selbst vor
+- Stimme: Kobold mit Helium (Wahl von Allen) für Lustig und Chuck Norris, Frauenstimme Neu 1 für die erotischen Witze. Nach Änderungen an witze.js: werkzeuge/vertonen.py. Ohne Aufnahme liest das Handy selbst vor
+- Der Kobold lacht ab und zu nach der Pointe (voices/lachen_1.mp3 bis lachen_5.mp3): echte Lacher von Erwachsenen, bigsoundbank.com, CC0, höher und heller gemacht
 - vorrat.js sorgt dafür, dass sich Sätze und Witze am selben Abend nicht wiederholen
 
 ## Spiel "Ich hab noch nie" (nochnie.js, Sätze in nochnie_saetze.js)
@@ -37,7 +37,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 - Universalmarker "Alldingo Gaming" (marker.png) liegt für spätere Spiele bereit
 
 ## Stimmen für eine spätere Auswahl
-Alle behalten (Wunsch von Allen). Supertonic 3 über sherpa-onnx, Modell unter OpenRAIL-M: Aufnahmen frei nutzbar, müssen als künstlich erzeugt gekennzeichnet sein. Je Text mehrere Versuche, der lebendigste verständliche gewinnt.
+Alle behalten (Wunsch von Allen), Hörproben im Ordner stimmen/. Supertonic 3 über sherpa-onnx, Modell unter OpenRAIL-M: Aufnahmen frei nutzbar, müssen als künstlich erzeugt gekennzeichnet sein. Je Text mehrere Versuche, der lebendigste verständliche gewinnt.
 
 | Name | Einstellung |
 | --- | --- |
@@ -51,7 +51,7 @@ Alle behalten (Wunsch von Allen). Supertonic 3 über sherpa-onnx, Modell unter O
 | Kobold mit viel Helium | wie eben, Höhe 2,3, Klangfarbe 1,55 |
 | Frau A, Frau B | Stimme 2 und 4, Tempo 0,82, tiefer |
 | Mann A, Mann B | Stimme 6 und 9, Tempo 0,84 |
-| Frau C, jetzige Stimme | Piper kerstin (CC0) |
+| Frau C, jetzt (bis 22.12. im Spiel) | Piper kerstin (CC0) |
 | Mann C | Piper thorsten (CC0) |
 
 - Keine Kinderstimme: Die Anwendung ist ab 18

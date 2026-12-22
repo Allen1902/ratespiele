@@ -21,6 +21,7 @@
 - vorrat.js: verhindert Wiederholungen am selben Abend
 - spiel.js: Ablauf und Spielregeln "Wer bin ich?"
 - netz.js: Verbindung der Handys
-- voices/: Sprachaufnahmen der Witze (Stimme Kerstin, künstlich erzeugt)
+- voices/: Sprachaufnahmen der Witze (künstlich erzeugt) und Lachen (CC0)
+- stimmen/: Hörproben aller Stimmen für spätere Spiele
 
 Neue Witze liest das Handy mit seiner Vorlesefunktion vor, bis neue Aufnahmen erzeugt sind.

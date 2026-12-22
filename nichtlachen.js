@@ -4,7 +4,7 @@ import {vorrat} from './vorrat.js?v=23';
 
 const lager=vorrat('witze-gespielt');
 // Sekunden zwischen Aufbau und Pointe. Nach einer Frage bleibt Zeit zum Raten
-const pause=aufbau=>/\?$/.test(aufbau)?4:1.2;
+const pause=aufbau=>/\?$/.test(aufbau)?3:1.2;
 // zeige(z): Anzeige, sage(texte,pause,danach): vorlesen, dann weitermachen
 export function starteNichtLachen({zeige,sage,von,variante}){
   const offen=lager.ziehen(WITZE[variante],von);
