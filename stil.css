@@ -24,9 +24,9 @@ h1::after{content:"";display:block;width:44px;height:4px;border-radius:2px;margi
 h2{font-size:24px;margin:28px 0 8px}
 p{margin:8px 0;text-wrap:pretty}
 a{color:var(--gold)}
-button,input:not([type=radio]),select{font:inherit;box-sizing:border-box;min-height:52px;padding:12px 18px;border-radius:26px;border:1px solid var(--linie);background:var(--tisch);color:var(--text)}
+button,input:not([type=radio],[type=checkbox]),select{font:inherit;box-sizing:border-box;min-height:52px;padding:12px 18px;border-radius:26px;border:1px solid var(--linie);background:var(--tisch);color:var(--text)}
 button{font-weight:700;cursor:pointer;box-shadow:var(--schatten),inset 0 1px 0 #fff2}
-input:not([type=radio]),select{box-shadow:inset 0 3px 8px #000c}
+input:not([type=radio],[type=checkbox]),select{box-shadow:inset 0 3px 8px #000c}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{color:var(--leise);background:transparent;box-shadow:none;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -77,6 +77,8 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
   background:radial-gradient(120% 100% at 50% 0,var(--rot),var(--rottief) 60%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));box-shadow:0 20px 34px -14px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 22%,transparent);text-shadow:0 2px 6px #000a;min-height:36vh;display:grid;align-content:center;overflow-wrap:anywhere;hyphens:auto}
 #karte{min-height:26vh;font-size:29px}
 #s-lachen .karte{min-height:26vh;font-size:28px}
+#bild{display:grid;place-items:center;height:54vh;margin:12px 0;border-radius:22px;overflow:hidden;border:1px solid var(--linie);background:#000}
+#bild img,#bild video{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
 #s-lachen .karte.lang{font:400 23px/1.35 Alegreya,system-ui,sans-serif}
 #pointe{color:var(--gold);margin-top:18px}#pointe:empty{display:none}
 #stimminfo{color:var(--leise);font-size:16px;margin-top:28px}

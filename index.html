@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050304">
 <meta name="color-scheme" content="dark">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="stil.css?v=26">
+<link rel="stylesheet" href="stil.css?v=27">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
@@ -98,11 +98,12 @@
     <p id="stimminfo">Die Stimme ist künstlich erzeugt.</p>
   </div>
   <div id="witzbox">
+    <div id="bild" hidden></div>
     <p class="karte" aria-live="polite"><span id="aufbau"></span><span id="pointe"></span></p>
     <p>Gelacht? Trinken und neues Wasser in den Mund.</p>
     <button id="lachweiter" class="voll haupt">Nächster Witz</button>
   </div>
-  <p id="lachende" class="karte">Das war der letzte Witz. Wer jetzt noch trocken ist, hat gewonnen.</p>
+  <p id="lachende" class="karte">Das war die letzte Runde. Wer jetzt noch trocken ist, hat gewonnen.</p>
 </section>
 
 <div id="hostleiste" hidden>
@@ -123,6 +124,6 @@
   <button id="getrunken">Getrunken</button>
 </div>
 </main>
-<script type="module" src="spiel.js?v=26"></script>
+<script type="module" src="spiel.js?v=27"></script>
 </body>
 </html>

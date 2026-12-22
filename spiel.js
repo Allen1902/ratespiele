@@ -2,12 +2,13 @@ import {SPRUECHE,GRUSS,NACH} from './sprueche.js?v=23';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
-import {SPIELE,VARIANTEN,varianten,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=25';
+import {SPIELE,VARIANTEN,varianten,einHandy,regelnFuer,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=27';
 import {alarm} from './alarm.js?v=15';
 import {zeigeTreffer} from './treffer.js?v=20';
 import {starteNochNie} from './nochnie.js?v=23';
-import {stimmeBereit,sprich,lache,stille} from './stimme.js?v=26';
-import {starteNichtLachen} from './nichtlachen.js?v=26';
+import {stimmeBereit,sprich,lache,stille} from './stimme.js?v=27';
+import {starteNichtLachen} from './nichtlachen.js?v=27';
+import {istClip} from './bilder.js?v=27';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie','s-lachen'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&['s-spiel','s-nie','s-lachen'].includes(id))};
@@ -23,12 +24,13 @@ function tonStart(){ctx=ctx||new AudioContext();ctx.resume()}
 function darstellen(z){
   zustand=z;alarm(z.trinker,ich,ctx);
   zeigeTreffer(z.treffer,ich,istHost&&ctx);
+  if(z.spiel!=='lachen')bildWeg();
   if(z.phase==='lobby'){if(istHost)lobbyAnzeige();else wartebild();return}
-  if(z.spiel==='lachen'&&!istHost){wartebild();return}
+  if(z.spiel==='lachen'&&!istHost&&!z.lachen){wartebild();return}
   wachBleiben();
   $('neu').hidden=z.phase!=='ende';
   if(z.spiel==='nie'){darstellenNie(z);return}
-  if(z.spiel==='lachen'){darstellenLachen(G.witz);return}
+  if(z.spiel==='lachen'){darstellenLachen(istHost?G.witz:z.lachen);return}
   zeige('s-spiel');
   $('verteilen').hidden=z.verteiler?.id!==ich;
   if(z.verteiler?.id===ich){
@@ -61,9 +63,9 @@ function lobbyAnzeige(){
 }
 function wartebild(){
   zeige('s-warten');
-  const spiel=SPIELE.find(s=>s.id===(zustand?.wahl||zustand?.spiel)),nurHost=spiel?.nurHost;
-  $('wartetext').textContent=nurHost?`${spiel.name} läuft auf dem Handy des Gastgebers. Leg dein Handy weg und hör zu.`:spiel?`Gleich startet: ${spiel.name}${VARIANTEN[zustand.variante]?`, Variante: ${VARIANTEN[zustand.variante]}`:''}`:'Der Gastgeber wählt ein Spiel aus.';
-  $('warteregeln').replaceChildren(...(spiel?.regeln||[]).map(r=>li(r)));$('wartespiel').hidden=!spiel||!!nurHost;
+  const spiel=SPIELE.find(s=>s.id===(zustand?.wahl||zustand?.spiel)),nurHost=spiel&&einHandy(spiel,zustand.varianten),arten=(zustand?.varianten||[]).map(v=>VARIANTEN[v]).filter(Boolean);
+  $('wartetext').textContent=nurHost?`${spiel.name} läuft auf dem Handy des Gastgebers. Leg dein Handy weg und hör zu.`:spiel?`Gleich startet: ${spiel.name}${arten.length?`, ${arten.length>1?'Varianten':'Variante'}: ${arten.join(', ')}`:''}`:'Der Gastgeber wählt ein Spiel aus.';
+  $('warteregeln').replaceChildren(...(spiel?regelnFuer(spiel,zustand.varianten):[]).map(r=>li(r)));$('wartespiel').hidden=!spiel||!!nurHost;
   $('warteliste').replaceChildren(...(zustand?.spieler||[]).map(p=>li(p.name,'dabei')));
 }
 let wach=false;
@@ -93,13 +95,29 @@ function darstellenNie(z){
   $('niepunkte').replaceChildren(...[...z.spieler].sort((a,b)=>b.punkte-a.punkte).map(p=>li(p.name,p.punkte)));
 }
 
-// ---------- Anzeige "Nicht lachen!" (nur Gastgeber) ----------
+// ---------- Anzeige "Nicht lachen!" ----------
+// Bilder und Clips auf allen Handys, der Ton von Clips nur beim Gastgeber
+const bildWeg=()=>{const v=$('bild').querySelector('video');v?.pause();$('bild').replaceChildren()};
+const geholt={};
+function vorladen(datei){if(datei&&!geholt[datei]){geholt[datei]=true;fetch(`bilder/${datei}`).then(r=>r.blob()).then(b=>geholt[datei]=URL.createObjectURL(b)).catch(()=>delete geholt[datei])}}
+function bildZeigen({bild,beschreibung,runde}){
+  if($('bild').dataset.runde===`${runde} ${bild}`&&$('bild').firstChild)return;
+  bildWeg();$('bild').dataset.runde=`${runde} ${bild}`;
+  const quelle=typeof geholt[bild]==='string'?geholt[bild]:`bilder/${bild}`;
+  if(!istClip(bild)){const i=new Image();i.alt=beschreibung;i.src=quelle;$('bild').append(i);return}
+  const v=document.createElement('video');v.loop=v.autoplay=v.playsInline=true;v.muted=!istHost;v.setAttribute('aria-label',beschreibung);v.src=quelle;$('bild').append(v);
+  v.play().catch(()=>{v.muted=true;v.play().catch(()=>{v.controls=true})});
+}
 function darstellenLachen(w){
   zeige('s-lachen');
-  $('lachrunde').textContent=w.phase==='ende'?'Spielende':w.runde?`Witz ${w.runde} von ${w.von}`:`${w.von} Witze`;
-  $('wasserbox').hidden=w.phase!=='wasser';$('witzbox').hidden=w.phase!=='witz'&&w.phase!=='pointe';$('lachende').hidden=w.phase!=='ende';
+  $('lachrunde').textContent=w.phase==='ende'?'Spielende':w.runde?`${w.mitAllen?'Runde':'Witz'} ${w.runde} von ${w.von}`:`${w.von} ${w.mitAllen?'Runden':'Witze'}`;
+  $('wasserbox').hidden=w.phase!=='wasser';$('witzbox').hidden=!['witz','pointe','bild'].includes(w.phase);$('lachende').hidden=w.phase!=='ende';
   $('aufbau').textContent=w.aufbau||'';$('aufbau').parentElement.classList.toggle('lang',(w.aufbau||'').length>140);$('pointe').textContent=w.pointe||'';
-  $('lachweiter').disabled=w.phase!=='pointe';$('lachweiter').textContent=w.runde===w.von?'Fertig':'Nächster Witz';
+  vorladen(w.vorladen);
+  const bild=w.phase==='bild';$('bild').hidden=!bild;$('aufbau').parentElement.hidden=bild;if(bild)bildZeigen(w);else bildWeg();
+  $('lachlos').hidden=$('stimminfo').hidden=$('lachweiter').hidden=!istHost;
+  $('lachlos').textContent=w.mitAllen?'Los geht es':'Ersten Witz abspielen';
+  $('lachweiter').disabled=w.phase==='witz';$('lachweiter').textContent=w.runde===w.von?'Fertig':w.mitAllen?'Weiter':'Nächster Witz';
 }
 
 // ---------- Spielleitung (nur Gastgeber) ----------
@@ -119,7 +137,7 @@ function szene(text,extra={}){
 }
 // Zurück in die Lobby. wahl: ID des gewählten Spiels oder null, solange der Gastgeber in der Liste ist
 function lobby(wahl){
-  halt();stille();G={z:{phase:'lobby',szene:G.z.szene,wahl,variante:wahl&&gewaehlt.felder.includes('variante')?variante_():null}};spieler.forEach(p=>p.punkte=0);sende();
+  halt();stille();G={z:{phase:'lobby',szene:G.z.szene,wahl,varianten:wahl&&gewaehlt.felder.includes('variante')?varianten_():null}};spieler.forEach(p=>p.punkte=0);sende();
 }
 function spielStart(){
   halt();stille();punktestand={};spieler.forEach(p=>p.punkte=0);
@@ -127,14 +145,19 @@ function spielStart(){
 }
 function nieStart(){
   G={z:{phase:'pause',szene:G.z.szene,spiel:'nie'}};
-  G.nie=starteNochNie({spieler:()=>spieler,von:+$('runden').value,variante:variante_(),gruppe:()=>gruppe(spieler),
+  G.nie=starteNochNie({spieler:()=>spieler,von:+$('runden').value,variante:varianten_()[0],gruppe:()=>gruppe(spieler),
     zeige:z=>{G.z={...G.z,...z};sende()}});
 }
 function lachenStart(){
-  G={z:{phase:'pause',szene:G.z.szene,spiel:'lachen'}};stimmeBereit(variante_());
-  G.lachen=starteNichtLachen({von:+$('runden').value,variante:variante_(),
-    zeige:w=>{G.witz=w;G.z.phase=w.phase==='ende'?'ende':'pause';sende()},
-    sage:(texte,pause,danach)=>sprich(ctx,texte,pause).then(fertig=>{if(fertig){danach();lache(ctx)}})});
+  const arten=varianten_(),mitAllen=!einHandy(gewaehlt,arten);
+  G={z:{phase:'pause',szene:G.z.szene,spiel:'lachen',varianten:arten}};stimmeBereit(arten.filter(v=>v!=='b'));
+  G.lachen=starteNichtLachen({von:+$('runden').value,varianten:arten,
+    zeige:w=>{
+      G.witz={...w,mitAllen};G.z.phase=w.phase==='ende'?'ende':'pause';
+      // Witze hören die anderen nur, ihr Handy zeigt so lange einen Hinweis
+      G.z.lachen=mitAllen?{...G.witz,aufbau:'Hört zu! Der Witz kommt vom Handy des Gastgebers.',pointe:''}:null;sende();
+    },
+    sage:(texte,pause,variante,danach)=>sprich(ctx,texte,pause,variante).then(fertig=>{if(fertig){danach();lache(ctx,variante)}})});
 }
 // ---------- Trinkregeln "Wer bin ich?" ----------
 let alarmNr=Date.now();
@@ -262,14 +285,22 @@ function spielWaehlen(spiel){
   gewaehlt=spiel;istHost=true;tonStart();
   const selbst={name:name_()||'Gastgeber',angaben:angaben_()},host=spieler.find(p=>p.id==='host');
   if(host)Object.assign(host,selbst);else spieler.unshift({id:'host',punkte:0,...selbst});
-  $('titel').textContent=spiel.name;$('regeln').replaceChildren(...spiel.regeln.map(r=>li(r)));
+  $('titel').textContent=spiel.name;
   $('runden').parentElement.hidden=!spiel.felder.includes('runden');
-  $('rundenname').textContent=spiel.nurHost?'Witze':'Runden';$('einladen').hidden=!!spiel.nurHost;
-  const vorher=document.querySelector('input[name=variante]:checked')?.value,moeglich=varianten(spiel);
-  $('variante').querySelectorAll('label').forEach(l=>l.remove());auswahl($('variante'),'variante',moeglich);
-  document.querySelector(`input[name=variante][value=${moeglich.some(([v])=>v===vorher)?vorher:'l'}]`).checked=true;
+  const vorher=varianten_(),moeglich=varianten(spiel);
+  $('variante').querySelectorAll('label').forEach(l=>l.remove());auswahl($('variante'),'variante',spiel.mehrfach?[...moeglich,['alle','Alles gemischt']]:moeglich,spiel.mehrfach?'checkbox':'radio');
+  const wieder=moeglich.map(([v])=>v).filter(v=>vorher.includes(v));
+  (wieder.length?spiel.mehrfach?wieder:wieder.slice(0,1):['l']).forEach(v=>variantenfeld(v).checked=true);
+  $('variante').querySelector('legend').textContent=spiel.mehrfach?'Was soll drankommen? Mehreres geht auch.':'Variante';
   $('variante').hidden=!spiel.felder.includes('variante');
-  zeige('s-lobby');lobby(spiel.id);
+  variantenAnzeige();zeige('s-lobby');lobby(spiel.id);
+}
+// Regeln und Einladen richten sich danach, ob alle ihr Handy brauchen
+function variantenAnzeige(){
+  const arten=varianten_(),nurHost=einHandy(gewaehlt,arten),alle=variantenfeld('alle');
+  if(alle)alle.checked=arten.length===varianten(gewaehlt).length;
+  $('regeln').replaceChildren(...regelnFuer(gewaehlt,arten).map(r=>li(r)));
+  $('rundenname').textContent=nurHost?'Witze':'Runden';$('einladen').hidden=nurHost;
 }
 async function eroeffnen(){
   const code=Math.random().toString(36).slice(2,10),schluessel=neuerSchluessel();
@@ -306,16 +337,22 @@ async function beitreten(){
 
 // ---------- Bedienung ----------
 const angaben_=()=>Object.fromEntries(ANGABEN.map(({id})=>[id,document.querySelector(`input[name=${id}]:checked`)?.value||'']));
-function auswahl(feld,id,werte){
-  feld.append(...werte.map(([wert,text])=>{const x=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=id;i.value=wert;x.append(i,text);return x}));
+function auswahl(feld,id,werte,typ='radio'){
+  feld.append(...werte.map(([wert,text])=>{const x=document.createElement('label'),i=document.createElement('input');i.type=typ;i.name=id;i.value=wert;x.append(i,text);return x}));
   return feld;
 }
 $('angaben').replaceChildren(...ANGABEN.map(({id,name,werte})=>{
   const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=name;f.append(l);
   return auswahl(f,id,werte);
 }));
-const variante_=()=>document.querySelector('input[name=variante]:checked').value;
-$('variante').onchange=()=>{G.z.variante=variante_();sende()};
+const variantenfeld=v=>document.querySelector(`input[name=variante][value=${v}]`);
+const varianten_=()=>[...document.querySelectorAll('input[name=variante]:checked')].map(i=>i.value).filter(v=>v!=='alle');
+$('variante').onchange=e=>{
+  // "Alles gemischt" wählt alles an oder wieder ab, eine Variante bleibt immer gewählt
+  if(e.target.value==='alle')varianten(gewaehlt).forEach(([v])=>variantenfeld(v).checked=e.target.checked||v==='l');
+  else if(!varianten_().length)e.target.checked=true;
+  variantenAnzeige();G.z.varianten=varianten_();sende();
+};
 $('spiele').replaceChildren(...SPIELE.map(s=>{
   const b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span');
   b.className='voll spiel';b.dataset.spiel=s.id;n.textContent=s.name;t.textContent=s.text;b.append(n,t);b.onclick=()=>spielWaehlen(s);return b;
