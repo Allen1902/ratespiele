@@ -4,7 +4,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Anwendung "Spieleabend"
 - Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
-- Live: https://allen1902.github.io/ratespiele/?v=23 (bei Änderungen die Versionsnummern in index.html, spiel.js und den Importen erhöhen)
+- Live: https://allen1902.github.io/ratespiele/?v=24 (bei Änderungen die Versionsnummern in index.html, spiel.js und den Importen erhöhen)
 - Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
 - Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
 - Design: Bar am späten Abend, Schwarz und Gold, Rot für Buzzer und Karten, alles sehr dunkel, Gold nur als Linie und Schrift, viel Tiefe und Kontrast (Wunsch von Allen, Freigabe steht noch aus) oben in stil.css, Schriften in schriften/ (freie Lizenz). Stimmung über Licht, Farbe und Texte
@@ -14,9 +14,9 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 - Nach der Auswahl eines Spiels steht eine kurze Erklärung (regeln in spiele.js), auch auf den Handys der Mitspieler
 
 ## Spiel "Nicht lachen!" (nichtlachen.js, Witze in witze.js, Stimme in stimme.js)
-- Ab 2 Personen. Alle nehmen einen kleinen Schluck Wasser in den Mund (im Sitzen), das Handy des Gastgebers erzählt Witze. Wer lacht, trinkt
-- Der Aufbau steht sofort auf allen Handys, die Pointe erst, wenn die Stimme sie gesprochen hat
-- Wer lacht, wird angetippt (von sich selbst oder anderen), dessen Handy zeigt "Du musst trinken". Nochmal antippen nimmt es zurück. Danach nimmt nur diese Person neues Wasser
+- Läuft nur auf dem Handy des Gastgebers (Wunsch von Allen): kein Einladen, kein Antippen, kein Alarm auf anderen Handys. Verbundene Handys zeigen nur einen Hinweis
+- Alle nehmen einen kleinen Schluck Wasser in den Mund (im Sitzen), das Handy erzählt Witze. Wer lacht, trinkt, die Runde passt selbst auf. Der Gastgeber tippt auf "Nächster Witz"
+- Endet der Aufbau mit einer Frage, kommt die Pointe nach 4 Sekunden, sonst nach 1,2. Sie steht erst da, wenn die Stimme sie gesprochen hat
 - 100 Witze, vorläufig: 60 lustig (Flachwitze, Chuck Norris, richtige Witze), 40 erotisch. Allen streicht und ergänzt noch
 - Stimme: "kerstin" (Piper, Trainingsdaten CC0), Wahl von Allen. Nach Änderungen an witze.js: werkzeuge/vertonen.py. Ohne Aufnahme liest das Handy selbst vor
 - vorrat.js sorgt dafür, dass sich Sätze und Witze am selben Abend nicht wiederholen

@@ -30,23 +30,15 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
   await h.click('#nieweiter');}
  await h.waitForSelector('#neu:not([hidden])');console.log('gezielt',gez,'|',await g[0].textContent('#niesatz'));await shot(h,'5');
  await h.click('#ende');await g[0].waitForSelector('#s-warten:not([hidden])');assert(/wählt/.test(await g[0].textContent('#wartetext')));
- // Nicht lachen
- await h.click('[data-spiel=lachen]');for(const [p,l] of [[h,'#regeln'],[g[0],'#warteregeln']]){await p.waitForFunction(l=>/kleinen Schluck/.test(document.querySelector(l).textContent),l);assert.equal(await p.locator(l+' li:visible').count(),4)}await shot(h,'x1');await shot(g[0],'x2');await h.check('input[value=l]');await h.selectOption('#runden','5');await h.click('#los');
- for(const p of alle)await p.waitForSelector('#wasserbox:not([hidden])');await shot(h,'l1');assert(!(await g[0].isVisible('#lachlos')));
- for(const p of alle)await p.click('#wasser');
- for(const p of alle)await p.waitForFunction(()=>/Witz 1 von 5/.test(lachrunde.textContent)&&aufbau.textContent);
- assert.equal(await g[0].textContent('#pointe'),'');assert(await h.isDisabled('#lachweiter'));
- await g[1].click('#lachliste button:has-text("Berta")');await g[0].waitForSelector('#alarm:not([hidden])');assert(!(await h.isVisible('#alarm')));
- await g[0].click('#getrunken');await g[0].waitForSelector('#alarm',{state:'hidden'});
- await h.click('#ichlache');await h.waitForSelector('#alarm:not([hidden])');await h.click('#getrunken');
- // versehentlich gemeldet und zurueckgenommen
- await h.click('#lachliste button:has-text("Carla")');await g[1].waitForSelector('#alarm:not([hidden])');await h.click('#lachliste button:has-text("Carla")');await g[1].waitForSelector('#alarm',{state:'hidden'});
- for(const p of alle)await p.waitForFunction(()=>pointe.textContent,null,{timeout:40000});await shot(g[1],'l2');console.log(await h.textContent('#aufbau'),'|',await h.textContent('#pointe'));
- await h.click('#lachweiter');await h.waitForSelector('#wasserbox:not([hidden])');assert.equal(await h.textContent('#lachstand'),'1 von 3 sind bereit');assert(await g[1].isDisabled('#wasser'));
- await h.click('#wasser');await g[0].click('#wasser');
- for(let i=2;i<=5;i++){await h.waitForFunction(i=>lachrunde.textContent===`Witz ${i} von 5`&&pointe.textContent,i,{timeout:40000});await h.click('#lachweiter')}
- await g[0].waitForSelector('#lachende:not([hidden])');assert.equal(await g[0].textContent('#lachende'),'Am standhaftesten: Carla.');console.log(await g[0].locator('#lachpunkte li').allTextContents());await shot(g[0],'l3');
- await h.click('#ende');
+ // Nicht lachen: nur auf dem Handy des Gastgebers
+ await h.click('[data-spiel=lachen]');assert(!(await h.isVisible('#einladen'))&&!(await h.isVisible('#hostbox')));assert.equal(await h.textContent('#rundenname'),'Witze');
+ await h.check('input[value=l]');await h.selectOption('#runden','5');await shot(h,'x1');await h.click('#los');await h.waitForSelector('#wasserbox:not([hidden])');await shot(h,'l1');
+ for(const p of g)await p.waitForFunction(()=>/läuft auf dem Handy des Gastgebers/.test(wartetext.textContent)&&!document.querySelector('#s-warten').hidden&&wartespiel.hidden);await shot(g[0],'x2');
+ await h.click('#lachlos');
+ for(let i=1;i<=5;i++){await h.waitForFunction(i=>lachrunde.textContent===`Witz ${i} von 5`,i);assert(await h.isDisabled('#lachweiter'));assert.equal(await h.textContent('#pointe'),'');await h.waitForFunction(()=>pointe.textContent,null,{timeout:45000});
+  if(i===2)await shot(h,'l2');assert(await g[0].isVisible('#s-warten')&&!(await g[0].isVisible('#alarm')));await h.click('#lachweiter')}
+ await h.waitForSelector('#lachende:not([hidden])');await shot(h,'l3');assert(await h.isVisible('#neu'));
+ await h.click('#ende');console.log('lachen ok');
  // Wer bin ich
  await h.click('[data-spiel=wer]');await h.waitForTimeout(300);assert(/Wer bin/.test(await g[0].textContent('#wartetext')));await shot(h,'6');
  await h.click('#los');

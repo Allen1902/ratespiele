@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050304">
 <meta name="color-scheme" content="dark">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="stil.css?v=23">
+<link rel="stylesheet" href="stil.css?v=24">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
@@ -35,6 +35,7 @@
   <h1 id="titel"></h1>
   <h2>So geht es</h2>
   <ol id="regeln" class="regeln"></ol>
+  <div id="einladen">
   <button id="host" class="voll">Freunde einladen</button>
   <div id="hostbox" hidden>
     <div id="qr"></div>
@@ -43,8 +44,9 @@
   <p id="lobbyinfo" role="status"></p>
   <p id="gruppe"></p>
   <ul id="liste"></ul>
+  </div>
   <fieldset id="variante"><legend>Variante</legend></fieldset>
-  <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
+  <label><span id="rundenname">Runden</span><select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
   <button id="los" class="voll haupt">Starten</button>
   <button id="zurueck" class="voll leise">Anderes Spiel wählen</button>
 </section>
@@ -88,23 +90,19 @@
 </section>
 
 <section id="s-lachen" hidden>
-  <div class="kopf"><span id="lachrunde"></span><span id="lachstand"></span></div>
+  <div class="kopf"><span id="lachrunde"></span></div>
   <div id="wasserbox">
     <h1>Wasser in den Mund</h1>
     <p>Nur ein kleiner Schluck, am besten im Sitzen. Behaltet ihn im Mund und schaut euch an. Wer lacht, trinkt.</p>
-    <button id="wasser" class="voll haupt">Wasser ist im Mund</button>
-    <button id="lachlos" class="voll leise">Ohne Warten starten</button>
+    <button id="lachlos" class="voll haupt">Ersten Witz abspielen</button>
     <p id="stimminfo">Die Stimme ist künstlich erzeugt.</p>
   </div>
   <div id="witzbox">
     <p class="karte" aria-live="polite"><span id="aufbau"></span><span id="pointe"></span></p>
-    <button id="ichlache" class="voll">Ich hab gelacht</button>
-    <h2>Wer hat noch gelacht?</h2>
-    <div id="lachliste"></div>
+    <p>Gelacht? Trinken und neues Wasser in den Mund.</p>
     <button id="lachweiter" class="voll haupt">Nächster Witz</button>
   </div>
-  <p id="lachende" class="karte"></p>
-  <ul id="lachpunkte"></ul>
+  <p id="lachende" class="karte">Das war der letzte Witz. Wer jetzt noch trocken ist, hat gewonnen.</p>
 </section>
 
 <div id="hostleiste" hidden>
@@ -125,6 +123,6 @@
   <button id="getrunken">Getrunken</button>
 </div>
 </main>
-<script type="module" src="spiel.js?v=23"></script>
+<script type="module" src="spiel.js?v=24"></script>
 </body>
 </html>

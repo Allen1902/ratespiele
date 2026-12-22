@@ -1,5 +1,6 @@
 // Liste der Spiele auf dem Startbildschirm.
 // regeln: kurze Erklärung nach der Auswahl, auch auf den Handys der Mitspieler
+// nurHost: läuft nur auf dem Handy des Gastgebers, ohne Einladen
 // felder: welche Einstellungen vor dem Start erscheinen (IDs aus index.html)
 export const SPIELE=[
   {id:'wer',name:'Wer bin ich?',text:'Wer falsch rät, trinkt. Wer richtig rät, lässt trinken.',min:1,felder:['runden'],regeln:[
@@ -12,11 +13,11 @@ export const SPIELE=[
     'Jede Person antwortet geheim auf dem eigenen Handy.',
     'Wer es schon getan hat, trinkt, und alle sehen den Namen.',
     'Mit "Sag ich nicht" behältst du dein Geheimnis und trinkst nicht.']},
-  {id:'lachen',name:'Nicht lachen!',text:'Wasser in den Mund, das Handy erzählt Witze. Wer lacht, trinkt. Ab 2\u00a0Personen.',min:2,felder:['variante','runden'],regeln:[
-    'Nehmt einen kleinen Schluck Wasser und behaltet ihn im Mund, am besten im Sitzen.',
-    'Das Handy, auf dem das Spiel gestartet wird, erzählt Witze. Dort den Ton laut stellen.',
-    'Wer lacht, wird auf dem Handy angetippt und trinkt. Danach kommt neues Wasser in den Mund.',
-    'Am Ende gewinnt, wer am seltensten gelacht hat.']},
+  {id:'lachen',name:'Nicht lachen!',text:'Wasser in den Mund, das Handy erzählt Witze. Wer lacht, trinkt. Ein Handy reicht.',min:1,nurHost:true,felder:['variante','runden'],regeln:[
+    'Ihr braucht nur dieses Handy. Legt es in die Mitte und stellt den Ton laut.',
+    'Alle nehmen einen kleinen Schluck Wasser und behalten ihn im Mund, am besten im Sitzen.',
+    'Das Handy erzählt Witze. Wer lacht, trinkt und nimmt danach neues Wasser.',
+    'Weiter geht es mit "Nächster Witz".']},
 ];
 
 // Varianten wählt der Gastgeber vor dem Start, sie gelten für alle. Ein Spiel nutzt sie,

@@ -2,12 +2,12 @@ import {SPRUECHE,GRUSS,NACH} from './sprueche.js?v=23';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
-import {SPIELE,VARIANTEN,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=23';
+import {SPIELE,VARIANTEN,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=24';
 import {alarm} from './alarm.js?v=15';
 import {zeigeTreffer} from './treffer.js?v=20';
 import {starteNochNie} from './nochnie.js?v=23';
 import {stimmeBereit,sprich,stille} from './stimme.js?v=23';
-import {starteNichtLachen} from './nichtlachen.js?v=23';
+import {starteNichtLachen} from './nichtlachen.js?v=24';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie','s-lachen'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&['s-spiel','s-nie','s-lachen'].includes(id))};
@@ -21,13 +21,14 @@ function tonStart(){ctx=ctx||new AudioContext();ctx.resume()}
 
 // ---------- Anzeige des Spielstands (alle Handys) ----------
 function darstellen(z){
-  zustand=z;alarm([z.trinker,...(z.alarme||[])].find(a=>a?.id===ich)||null,ich,ctx);
+  zustand=z;alarm(z.trinker,ich,ctx);
   zeigeTreffer(z.treffer,ich,istHost&&ctx);
   if(z.phase==='lobby'){if(istHost)lobbyAnzeige();else wartebild();return}
+  if(z.spiel==='lachen'&&!istHost){wartebild();return}
   wachBleiben();
   $('neu').hidden=z.phase!=='ende';
   if(z.spiel==='nie'){darstellenNie(z);return}
-  if(z.spiel==='lachen'){darstellenLachen(z);return}
+  if(z.spiel==='lachen'){darstellenLachen(G.witz);return}
   zeige('s-spiel');
   $('verteilen').hidden=z.verteiler?.id!==ich;
   if(z.verteiler?.id===ich){
@@ -60,9 +61,9 @@ function lobbyAnzeige(){
 }
 function wartebild(){
   zeige('s-warten');
-  const spiel=SPIELE.find(s=>s.id===zustand?.wahl);
-  $('wartetext').textContent=spiel?`Gleich startet: ${spiel.name}${VARIANTEN[zustand.variante]?`, Variante: ${VARIANTEN[zustand.variante]}`:''}`:'Der Gastgeber wählt ein Spiel aus.';
-  $('warteregeln').replaceChildren(...(spiel?.regeln||[]).map(r=>li(r)));$('wartespiel').hidden=!spiel;
+  const spiel=SPIELE.find(s=>s.id===(zustand?.wahl||zustand?.spiel)),nurHost=spiel?.nurHost;
+  $('wartetext').textContent=nurHost?`${spiel.name} läuft auf dem Handy des Gastgebers. Leg dein Handy weg und hör zu.`:spiel?`Gleich startet: ${spiel.name}${VARIANTEN[zustand.variante]?`, Variante: ${VARIANTEN[zustand.variante]}`:''}`:'Der Gastgeber wählt ein Spiel aus.';
+  $('warteregeln').replaceChildren(...(spiel?.regeln||[]).map(r=>li(r)));$('wartespiel').hidden=!spiel||!!nurHost;
   $('warteliste').replaceChildren(...(zustand?.spieler||[]).map(p=>li(p.name,'dabei')));
 }
 let wach=false;
@@ -92,24 +93,13 @@ function darstellenNie(z){
   $('niepunkte').replaceChildren(...[...z.spieler].sort((a,b)=>b.punkte-a.punkte).map(p=>li(p.name,p.punkte)));
 }
 
-// ---------- Anzeige "Nicht lachen!" ----------
-function darstellenLachen(z){
+// ---------- Anzeige "Nicht lachen!" (nur Gastgeber) ----------
+function darstellenLachen(w){
   zeige('s-lachen');
-  const wasser=z.phase==='wasser',ende=z.phase==='ende',bereit=z.bereit.includes(ich);
-  $('lachrunde').textContent=ende?'Spielende':z.runde?`Witz ${z.runde} von ${z.von}`:`${z.von} Witze`;
-  $('lachstand').textContent=wasser?`${z.bereit.length} von ${z.spieler.length} sind bereit`:'';
-  $('wasserbox').hidden=!wasser;$('witzbox').hidden=wasser||ende;
-  $('wasser').disabled=bereit;$('wasser').textContent=bereit?'Warte auf die anderen':'Wasser ist im Mund';
-  $('lachlos').hidden=!istHost;
-  $('aufbau').textContent=z.aufbau;$('aufbau').parentElement.classList.toggle('lang',z.aufbau.length>140);$('pointe').textContent=z.pointe;
-  const knopf=(b,id)=>b.setAttribute('aria-pressed',z.lacher.includes(id));
-  knopf($('ichlache'),ich);
-  $('lachliste').replaceChildren(...z.spieler.filter(p=>p.id!==ich).map(p=>{
-    const b=document.createElement('button');b.className='voll';b.textContent=p.name;knopf(b,p.id);b.onclick=()=>an({art:'gelacht',an:p.id});return b}));
-  $('lachweiter').hidden=!istHost;$('lachweiter').disabled=z.phase!=='pointe';
-  $('lachende').hidden=!ende;$('lachende').textContent=z.spruch;
-  $('lachpunkte').hidden=!ende;
-  $('lachpunkte').replaceChildren(...[...z.spieler].sort((a,b)=>a.punkte-b.punkte).map(p=>li(p.name,`${p.punkte} mal gelacht`)));
+  $('lachrunde').textContent=w.phase==='ende'?'Spielende':w.runde?`Witz ${w.runde} von ${w.von}`:`${w.von} Witze`;
+  $('wasserbox').hidden=w.phase!=='wasser';$('witzbox').hidden=w.phase!=='witz'&&w.phase!=='pointe';$('lachende').hidden=w.phase!=='ende';
+  $('aufbau').textContent=w.aufbau||'';$('aufbau').parentElement.classList.toggle('lang',(w.aufbau||'').length>140);$('pointe').textContent=w.pointe||'';
+  $('lachweiter').disabled=w.phase!=='pointe';$('lachweiter').textContent=w.runde===w.von?'Fertig':'Nächster Witz';
 }
 
 // ---------- Spielleitung (nur Gastgeber) ----------
@@ -142,9 +132,9 @@ function nieStart(){
 }
 function lachenStart(){
   G={z:{phase:'pause',szene:G.z.szene,spiel:'lachen'}};stimmeBereit(variante_());
-  G.lachen=starteNichtLachen({spieler:()=>spieler,von:+$('runden').value,variante:variante_(),halt:()=>{halt();stille()},
-    zeige:z=>{G.z={...G.z,...z};sende()},
-    sage:(texte,danach)=>sprich(ctx,texte,1.2).then(fertig=>{if(fertig)danach()})});
+  G.lachen=starteNichtLachen({von:+$('runden').value,variante:variante_(),
+    zeige:w=>{G.witz=w;G.z.phase=w.phase==='ende'?'ende':'pause';sende()},
+    sage:(texte,pause,danach)=>sprich(ctx,texte,pause).then(fertig=>{if(fertig)danach()})});
 }
 // ---------- Trinkregeln "Wer bin ich?" ----------
 let alarmNr=Date.now();
@@ -237,12 +227,6 @@ function pruefe(id,antworten){
 function befehl(id,m){
   if(G.z.phase==='lobby')return;
   if(G.z.spiel==='nie'){if(m.art==='nie')G.nie.antwort(id,m.ja);return}
-  if(G.z.spiel==='lachen'){
-    if(m.art==='bereit')G.lachen.bereit(id);
-    if(m.art==='gelacht')G.lachen.gelacht(m.an);
-    if(m.art==='getrunken')G.lachen.getrunken(id);
-    return;
-  }
   if(m.art==='buzz')buzz(id);
   if(m.art==='antwort')pruefe(id,m.liste);
   if(m.art==='verteilen')verteilen(id,m.an);
@@ -257,7 +241,6 @@ function entferne(id){
   punktestand[id]=spieler.find(p=>p.id===id)?.punkte||0;
   delete conns[id];spieler=spieler.filter(p=>p.id!==id);
   if(G.z.spiel==='nie')G.nie.weg(id);
-  if(G.z.spiel==='lachen')G.lachen.weg(id);
   if(G.z.verteiler?.id===id)verteilen(id,null);
   if(G.z.trinker?.id===id)getrunken(id);
   if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();G.lesen=0;warten()}
@@ -281,6 +264,7 @@ function spielWaehlen(spiel){
   if(host)Object.assign(host,selbst);else spieler.unshift({id:'host',punkte:0,...selbst});
   $('titel').textContent=spiel.name;$('regeln').replaceChildren(...spiel.regeln.map(r=>li(r)));
   $('runden').parentElement.hidden=!spiel.felder.includes('runden');
+  $('rundenname').textContent=spiel.nurHost?'Witze':'Runden';$('einladen').hidden=!!spiel.nurHost;
   $('variante').hidden=!spiel.felder.includes('variante');
   zeige('s-lobby');lobby(spiel.id);
 }
@@ -350,10 +334,7 @@ const nieAntwort=(knopf,ja)=>$(knopf).onclick=()=>{meineAntwort=knopf;darstellen
 nieAntwort('nieja',true);nieAntwort('nienein',false);nieAntwort('nieweiss',null);
 $('nieaufloesen').onclick=()=>G.nie.aufloesen();
 $('nieweiter').onclick=()=>G.nie.weiter();
-$('wasser').onclick=()=>an({art:'bereit'});
-$('ichlache').onclick=()=>an({art:'gelacht',an:ich});
-$('lachlos').onclick=()=>G.lachen.los();
-$('lachweiter').onclick=()=>G.lachen.weiter();
+$('lachlos').onclick=$('lachweiter').onclick=()=>G.lachen.weiter();
 $('buzz').onclick=()=>an({art:'buzz'});
 $('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
 $('gilt').onclick=()=>{const f=G.z.falsch;if(f){G.z.gesperrt=[];richtig(f.id,f.punkte)}};
