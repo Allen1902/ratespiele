@@ -1,5 +1,5 @@
 // Figuren mit Mimik, Blickkontakt und kurzen Wegen
-import {createLehrerin} from './lehrerin.js?v=4';
+import {createLehrerin} from './lehrerin.js?v=6';
 export function createFiguren(THREE,scene){
 const S=Math.sin,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
 let mood='idle',talkUntil=0,t=0,start=null,jetzt=0,who='prof';

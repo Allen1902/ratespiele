@@ -1,40 +1,28 @@
-// Die Lehrerin: realistisches Modell (siehe modelle/LIZENZ.txt), sitzt am kleinen Schreibtisch und steht manchmal auf
+// Die Lehrerin: realistisches Modell (siehe modelle/LIZENZ.txt), stehend mit aufgenommenen Bewegungen
 export function createLehrerin(THREE){
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),S=Math.sin,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
-const wurzel=new THREE.Group();wurzel.scale.setScalar(1.85);wurzel.position.x=.5;
+const wurzel=new THREE.Group();wurzel.scale.setScalar(1.85);
 const figur=new THREE.Group();wurzel.add(figur);
 
-// ---------- Möbel ----------
-const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const teil=(g,c,x,y,z,p=wurzel,r,m)=>{const o=new THREE.Mesh(g,mat(c,r,m));o.position.set(x,y,z);p.add(o);return o};
-const kiste=(w,h,d,c,x,y,z,p,r)=>teil(new THREE.BoxGeometry(w,h,d),c,x,y,z,p,r);
-const rohr=(h,c,x,y,z,p,dick=.016)=>teil(new THREE.CylinderGeometry(dick,dick,h,12),c,x,y,z,p,.35,.6);
-teil(new THREE.CylinderGeometry(1.05,1.1,.05,64),0x9b6b43,0,-.027,.1);
-const stuhl=new THREE.Group();wurzel.add(stuhl);
-kiste(.46,.05,.4,0x7c2d3a,0,.475,-.04,stuhl);kiste(.44,.36,.05,0x7c2d3a,0,.82,-.25,stuhl);
-for(const x of[-.2,.2]){rohr(.47,0x333338,x,.235,.12,stuhl);rohr(.47,0x333338,x,.235,-.2,stuhl);rohr(.36,0x333338,x,.64,-.24,stuhl)}
-const tisch=new THREE.Group();wurzel.add(tisch);
-kiste(.58,.03,.36,0x6e4a2c,0,.718,.37,tisch,.45);
-for(const x of[-.27,.27])for(const z of[.21,.53])rohr(.71,0x2c2c30,x,.355,z,tisch,.012);
-kiste(.11,.035,.13,0x274b73,.22,.751,.46,tisch);kiste(.1,.028,.12,0x8c2f2f,.22,.783,.46,tisch).rotation.y=.25;
-teil(new THREE.CylinderGeometry(.03,.026,.08,20),0xf2efe8,-.23,.773,.48,tisch,.3);
-teil(new THREE.SphereGeometry(.032,20,14),0xb3202c,-.14,.765,.5,tisch,.3);
+// ---------- Boden ----------
+const boden=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,.05,64),new THREE.MeshStandardMaterial({color:0x9b6b43,roughness:.7}));
+boden.position.y=-.027;wurzel.add(boden);
 
 // ---------- Modell laden ----------
-const knochen={},gesichter=[],aktionen={};let da=false,mischer=null,dauer=4;
+const knochen={},gesichter=[],aktionen={};let da=false,mischer=null;
 (async()=>{
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
-  const g=await new GLTFLoader().loadAsync('modelle/lehrerin.glb?v=2');
+  const g=await new GLTFLoader().loadAsync('modelle/lehrerin.glb?v=4');
   g.scene.traverse(o=>{
     if(o.isBone){knochen[o.name.replace(/^Bip01_?/,'').replace(/_/g,'')||'Wurzel']=o}
-    if(o.isMesh){o.frustumCulled=false;const m=o.material;m.metalness=0;m.roughness=.72;
+    if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m.name==='rock')m.side=THREE.DoubleSide;m.metalness=0;m.roughness=.72;
       if(/opacity/.test(m.name)){m.transparent=false;m.alphaTest=.35;m.side=THREE.DoubleSide;m.depthWrite=true}
       if(o.morphTargetDictionary)gesichter.push(o)}
   });
   figur.add(g.scene);wurzel.updateWorldMatrix(true,true);
   mischer=new THREE.AnimationMixer(g.scene);
   for(const c of g.animations){const x=mischer.clipAction(c);x.setLoop(THREE.LoopPingPong,Infinity);x.setEffectiveWeight(0);x.play();aktionen[c.name]=x}
-  aktionen.aufstehen.timeScale=0;dauer=aktionen.aufstehen.getClip().duration;da=true;
+  da=true;
 })().catch(e=>console.error('Lehrerin konnte nicht geladen werden',e));
 
 // ---------- Skelett ----------
@@ -47,28 +35,19 @@ function richte(b,kind,ziel){const a=wp(b),von=wp(kind).sub(a).normalize(),nach=
 // ---------- Bewegungen ----------
 // Welche aufgenommenen Bewegungen zu welcher Stimmung passen
 const WAHL={
-  idle:['sitz_locker','sitz_haar','sitz_ruhig'],hint:['sitz_denken','sitz_haar'],bored:['sitz_warten','sitz_gaehnen'],
-  cry:['sitz_gesicht'],sulk:['sitz_schulter','sitz_warten'],
-  hallo:['steh_winken','steh_reden1'],frech:['steh_haar','steh_reden2','steh_reden1'],rage:['steh_sauer'],hair:['steh_sauer'],
-  joy:['steh_klatschen'],laugh:['steh_lachen']};
-const gewicht={};let stimmung='',nummer=0,zeit=0,sitzt='sitz_locker',steht='steh_ruhig',u=0;
+  idle:['steh_ruhig','steh_haar'],hint:['steh_reden1','steh_reden2'],bored:['steh_haar','steh_ruhig'],
+  cry:['steh_ruhig'],sulk:['steh_ruhig'],hallo:['steh_winken','steh_reden1'],frech:['steh_haar','steh_reden2','steh_reden1'],
+  rage:['steh_sauer'],hair:['steh_sauer'],joy:['steh_klatschen'],laugh:['steh_lachen']};
+const gewicht={};let stimmung='',nummer=0,zeit=0;
 function bewege(mood,dt){
-  const liste=WAHL[mood]||WAHL.idle,stehen=liste[0].startsWith('steh');
+  const liste=WAHL[mood]||WAHL.idle;
   if(mood!==stimmung){stimmung=mood;nummer=0;zeit=0}
   zeit+=dt;
-  const laenge=aktionen[liste[nummer]].getClip().duration;
-  if(zeit>laenge&&liste.length>1){nummer=(nummer+1)%liste.length;zeit=0}
-  const name=liste[nummer];
-  if(stehen){if(steht!==name){steht=name;if(!gewicht[name])aktionen[name].time=0}}
-  else if(sitzt!==name){sitzt=name;if(!gewicht[name])aktionen[name].time=0}
-  u=klemm(u+(stehen?1:-1)*dt*1.8/dauer,0,1);
-  const wSitz=klemm(1-u/.15,0,1),wSteh=klemm((u-.82)/.18,0,1);
-  for(const[art,aktiv,faktor]of[['sitz',sitzt,wSitz],['steh',steht,wSteh]]){
-    const namen=Object.keys(aktionen).filter(n=>n.startsWith(art));let summe=0;
-    for(const n of namen){gewicht[n]=klemm((gewicht[n]??(n===aktiv?1:0))+(n===aktiv?1:-1)*dt/.6,0,1);summe+=gewicht[n]}
-    for(const n of namen)aktionen[n].setEffectiveWeight(faktor*gewicht[n]/(summe||1));
-  }
-  aktionen.aufstehen.setEffectiveWeight(1-wSitz-wSteh);aktionen.aufstehen.time=u*(dauer-.01);
+  if(zeit>aktionen[liste[nummer]].getClip().duration&&liste.length>1){nummer=(nummer+1)%liste.length;zeit=0}
+  const name=liste[nummer];let summe=0;
+  if(!gewicht[name])aktionen[name].time=0;
+  for(const n in aktionen){gewicht[n]=klemm((gewicht[n]??(n===name?1:0))+(n===name?1:-1)*dt/.6,0,1);summe+=gewicht[n]}
+  for(const n in aktionen)aktionen[n].setEffectiveWeight(gewicht[n]/(summe||1));
   mischer.update(dt);
 }
 
@@ -107,7 +86,7 @@ function mimik(mood,t,spricht,r){
 }
 
 const kamera=V(0,0,0),gemerkt=[];
-let zuvor=0,kopfHoehe=2.2,kopfX=.5,blickY=0,blickX=0;
+let zuvor=0,kopfHoehe=2.2,kopfX=0,blickY=0,blickX=0;
 function update(ms,mood,t,spricht,cam){
   const dt=klemm((ms-zuvor)/1000,0,.05),r=dt*7;zuvor=ms;
   if(!da)return;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=11';
+import {createFiguren} from './figuren.js?v=13';
 import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=9';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
@@ -253,8 +253,8 @@ $('los').onclick=async()=>{
 };
 $('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
 $('buzz').onclick=()=>an({art:'buzz'});
-// Modell der Lehrerin schon beim Auswählen laden
-$('figur').onchange=()=>{if($('figur').value==='lehr')fetch('modelle/lehrerin.glb?v=2').catch(()=>{})};
+// Modell der Moderatorin schon beim Auswählen laden
+$('figur').onchange=()=>{if($('figur').value==='lehr')fetch('modelle/lehrerin.glb?v=4').catch(()=>{})};
 $('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
 $('gilt').onclick=()=>{const f=G.z.falsch;if(f){G.z.gesperrt=[];richtig(f.id,f.punkte)}};
 $('mikro').onclick=()=>{
