@@ -1,0 +1,3 @@
+import {starteNichtLachen as s} from '/home/user/ratespiele/nichtlachen.js';import {WITZE} from '/home/user/ratespiele/witze.js';import assert from 'assert';
+let vier=0,n=0;for(const v of 'lce'){const g=s({von:200,varianten:v,zeige(){},sage(w,p,v,f){n++;assert.equal(p,w[0].trim().endsWith('?')?3:1.2);if(p===3)vier++;f()}});for(let i=0;i<200;i++)g.weiter()}
+assert.equal(n,190);console.log('3 Sekunden bei',vier,'von',n);
