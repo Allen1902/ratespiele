@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ratefiguren: Wer bin ich?</title>
-<link rel="stylesheet" href="stil.css?v=5">
+<link rel="stylesheet" href="stil.css?v=7">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -19,7 +19,6 @@
     <button id="host" class="voll">Freunde einladen</button>
   </div>
   <button id="join" class="voll" hidden>Start</button>
-  <p><a href="marker.png?v=4" target="_blank">Marker öffnen und ausdrucken</a></p>
   <p id="info" role="status"></p>
 </section>
 
@@ -33,7 +32,6 @@
   <label>Figur<select id="figur"><option value="prof">Professor</option><option value="lehr">Lehrerin</option><option value="gob">Goblin</option></select></label>
   <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
   <label>Ton der Sprüche<select id="ton"><option value="frech">Frech</option><option value="nett">Nett</option></select></label>
-  <label class="zeile"><input type="checkbox" id="ar" checked> Mit Marker und Kamera</label>
   <button id="los" class="voll">Starten</button>
 </section>
 
@@ -54,6 +52,6 @@
   <button id="stumm" aria-pressed="false">Ton auf diesem Handy</button>
 </section>
 </main>
-<script type="module" src="spiel.js?v=6"></script>
+<script type="module" src="spiel.js?v=7"></script>
 </body>
 </html>

@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=5';
+import {createFiguren} from './figuren.js?v=7';
 import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=6';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz} from './netz.js';
-import {sensorStart,sensorDa,createLage} from './lage.js?v=5';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>['s-start','s-lobby','s-spiel'].forEach(s=>$(s).hidden=s!==id);
@@ -42,62 +41,29 @@ function tonStart(){ctx=ctx||new AudioContext();ctx.resume()}
 $('stumm').onclick=()=>{tonAn=!tonAn;$('stumm').setAttribute('aria-pressed',tonAn);if(tonAn)tonStart();else stille()};
 
 // ---------- Ansicht ----------
-let figuren,figurJetzt,dreh=0;
-async function starteAnsicht(mitAR){
+let figuren,figurJetzt;
+function starteAnsicht(){
   const box=$('stage'),buehne=new THREE.Group();
-  if(mitAR){
-    const {MindARThree}=await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
-    box.classList.add('ar');
-    for(let i=0;i<10&&!sensorDa();i++)await new Promise(r=>setTimeout(r,60));
-    // mit Lagesensor glättet lage.js, dann darf der Bildfilter schnell sein
-    const filter=sensorDa()?{filterMinCF:0.001,filterBeta:10}:{filterMinCF:0.0001,filterBeta:0.001};
-    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind?v=4',uiScanning:'no',uiLoading:'no',uiError:'no',warmupTolerance:3,missTolerance:6,...filter});
-    const anker=ar.addAnchor(0),halter=new THREE.Group(),ruhig=new THREE.Group();
-    const suche=document.createElement('p');suche.id='suche';suche.textContent='Richte die Kamera auf den Marker';box.appendChild(suche);
-    anker.onTargetFound=()=>suche.hidden=true;anker.onTargetLost=()=>suche.hidden=false;
-    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.2);halter.add(buehne);
-    ruhig.add(halter);ar.scene.add(ruhig);ruhig.visible=false;
-    figuren=createFiguren(THREE,buehne,{aufMarker:true});
-    await ar.start();
-    const glaetten=createLage(THREE),ort=new THREE.Vector3(),drehung=new THREE.Quaternion(),mass=new THREE.Vector3(),blick=new THREE.Vector3();
-    ar.renderer.setAnimationLoop(ms=>{
-      let gemessen=null;
-      if(anker.group.visible){anker.group.matrix.decompose(ort,drehung,mass);gemessen={ort,dreh:drehung,mass:mass.x}}
-      const l=glaetten(gemessen,ms);ruhig.visible=!!l;
-      if(l){
-        ruhig.position.copy(l.ort);ruhig.quaternion.copy(l.dreh);ruhig.scale.setScalar(l.mass);
-        // Figur zum Betrachter drehen
-        halter.updateWorldMatrix(true,false);blick.set(0,0,0);halter.worldToLocal(blick);
-        const ziel=Math.atan2(blick.x,blick.z),ab=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y));
-        if(Math.abs(ab)>.25)buehne.rotation.y+=ab*.03;
-      }
-      figuren.update(ms);ar.renderer.render(ar.scene,ar.camera);
-    });
-  }else{
-    const r=new THREE.WebGLRenderer({antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
-    r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);sc.add(buehne);
-    figuren=createFiguren(THREE,buehne);
-    let x=null;box.onpointerdown=e=>x=e.clientX;box.onpointermove=e=>{if(x!==null){dreh+=(e.clientX-x)*.01;x=e.clientX}};box.onpointerup=box.onpointercancel=()=>x=null;
-    r.setAnimationLoop(ms=>{
-      const w=box.clientWidth,h=box.clientHeight;if(!w)return;
-      r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
-      cam.position.set(Math.sin(dreh)*8.2,2.8,Math.cos(dreh)*8.2);cam.lookAt(0,1.5,0);
-      figuren.update(ms);r.render(sc,cam);
-    });
-  }
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+  r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);sc.add(buehne);
+  figuren=createFiguren(THREE,buehne);
+  r.setAnimationLoop(ms=>{
+    const w=box.clientWidth,h=box.clientHeight;if(!w)return;
+    r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+    // fester Blick, auf schmalen Bildschirmen weiter weg, damit die Figur ganz zu sehen ist
+    const weit=8.2*Math.max(1,.95/cam.aspect);
+    cam.position.set(0,2.8,weit);cam.lookAt(0,1.5,0);
+    figuren.update(ms);r.render(sc,cam);
+  });
 }
 
 // ---------- Anzeige des Spielstands (alle Handys) ----------
-let letzteSzene=-1,ansicht;
+let letzteSzene=-1,ansicht=false;
 function oeffneAnsicht(){
-  return ansicht||(ansicht=(async()=>{
-    navigator.wakeLock?.request('screen').catch(()=>{});
-    const mitAR=$('ar').checked;$('meldung').textContent=mitAR?'Kamera wird gestartet ...':'';
-    try{await starteAnsicht(mitAR);$('meldung').textContent=mitAR&&!sensorDa()?'Kein Lagesensor: Die Figur kann etwas wackeln. Bitte Zugriff auf Bewegung erlauben.':''}
-    catch(e){console.error(e);$('stage').replaceChildren();$('stage').classList.remove('ar');await starteAnsicht(false);$('meldung').textContent='Die Kamera konnte nicht gestartet werden. Bitte Kamerazugriff für diese Seite erlauben. Es geht ohne Marker weiter.'}
-    $('ar').disabled=true;figurJetzt='prof';
-    if(zustand&&zustand.phase!=='lobby'){letzteSzene=-1;darstellen(zustand)}
-  })());
+  if(ansicht)return;ansicht=true;
+  navigator.wakeLock?.request('screen').catch(()=>{});
+  try{starteAnsicht();figurJetzt='prof'}
+  catch(e){console.error(e);$('meldung').textContent='Die Figur kann auf diesem Gerät nicht angezeigt werden. Das Spiel läuft trotzdem.'}
 }
 function darstellen(z){
   if(z.phase==='zurueck'){zustand=null;wartebild();return}
@@ -276,13 +242,13 @@ async function beitreten(){
 
 // ---------- Bedienung ----------
 if(raum){$('join').hidden=false;$('wahl').hidden=true}
-$('allein').onclick=()=>{tonStart();sensorStart();einstellungen(false)};
-$('host').onclick=()=>{tonStart();sensorStart();eroeffnen()};
-$('join').onclick=()=>{$('join').disabled=true;tonStart();sensorStart();beitreten()};
+$('allein').onclick=()=>{tonStart();einstellungen(false)};
+$('host').onclick=()=>{tonStart();eroeffnen()};
+$('join').onclick=()=>{$('join').disabled=true;tonStart();beitreten()};
 $('los').onclick=async()=>{
-  $('los').disabled=true;tonStart();sensorStart();zeige('s-spiel');
+  $('los').disabled=true;tonStart();zeige('s-spiel');
   $('bubble').textContent='Gleich geht es los.';$('buzz').disabled=true;
-  await oeffneAnsicht();$('los').disabled=false;spielStart();
+  oeffneAnsicht();$('los').disabled=false;spielStart();
 };
 $('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
 $('buzz').onclick=()=>an({art:'buzz'});

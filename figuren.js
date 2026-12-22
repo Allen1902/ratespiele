@@ -1,7 +1,9 @@
 // Figuren und Animationen
 export function createFiguren(THREE,scene,{aufMarker=false}={}){
 let mood='idle',since=0,talkUntil=0,t=0;
-const setMood=m=>{mood=m;since=t};
+// Die Zeit beginnt bei jeder neuen Stimmung bei null, so bewegt sich die Figur auf allen Handys gleich
+let start=null,jetzt=0;
+const setMood=m=>{mood=m;start=jetzt;t=0;since=0;talkUntil=0};
 const talk=sek=>{talkUntil=t*1000+sek*1000};
 scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.6));
 const sun=new THREE.DirectionalLight(0xffffff,1.7);sun.position.set(3,7,5);scene.add(sun);
@@ -104,7 +106,7 @@ const conf=[...particles(60,new THREE.PlaneGeometry(.09,.15),new THREE.MeshBasic
 
 const cur={};
 function update(ms){
-  t=ms/1000;const age=t-since,S=Math.sin;
+  jetzt=ms;if(start===null)start=ms;t=Math.max(0,ms-start)/1000;const age=t-since,S=Math.sin;
   // Zielhaltung: Position, Körper, Kopf, Arme [seit, vor, Ellbogen], Beine [Hüfte, Knie]
   const p={x:0,z:0,y:0,face:0,lean:0,roll:0,spin:0,hx:0,hy:0,hz:0,L:[.25,0,-.2],R:[.25,0,-.2],l:[0,0],r:[0,0],brow:0,mo:.25};
   const walk=(speed,amp)=>{const c=S(t*speed);p.l=[c*amp,Math.max(0,-S(t*speed+1))*amp*1.4];p.r=[-c*amp,Math.max(0,S(t*speed+1))*amp*1.4];

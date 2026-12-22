@@ -4,7 +4,6 @@
 1. Alle Dateien in ein öffentliches GitHub Repository legen.
 2. Im Repository: Settings, Pages, "Deploy from a branch", Branch main, Ordner / (root), Save.
 3. Nach ein bis zwei Minuten zeigt GitHub dort die Adresse an.
-4. marker.png ausdrucken (A4, möglichst matt).
 
 ## Spielen
 - Alleine: Name eingeben, "Alleine spielen", Figur, Runden und Ton wählen, "Starten".
