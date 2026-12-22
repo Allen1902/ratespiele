@@ -43,6 +43,8 @@ button:disabled{color:var(--leise);background:transparent;box-shadow:none;cursor
 fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:10px;align-items:center}
 legend{float:left;padding:0;margin-right:4px}
 fieldset label{flex:1;position:relative;display:grid;place-items:center;min-height:52px;border-radius:26px;border:1px solid var(--linie);cursor:pointer}
+/* Ab drei Möglichkeiten steht die Überschrift darüber */
+fieldset:has(label:nth-of-type(3)){flex-wrap:wrap}fieldset:has(label:nth-of-type(3)) legend{width:100%}fieldset:has(label:nth-of-type(3)) label{flex:1 1 auto;white-space:nowrap;padding:0 6px}
 fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 fieldset label:has(:checked){background:var(--lack);box-shadow:var(--schatten),inset 0 0 0 1px var(--gold);color:var(--gold);border-color:var(--gold);font-weight:700}
 fieldset label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
