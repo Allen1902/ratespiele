@@ -84,11 +84,21 @@ async function starteAnsicht(mitAR){
 }
 
 // ---------- Anzeige des Spielstands (alle Handys) ----------
-let letzteSzene=-1,letzteRunde='';
+let letzteSzene=-1,ansicht;
+function oeffneAnsicht(){
+  return ansicht||(ansicht=(async()=>{
+    navigator.wakeLock?.request('screen').catch(()=>{});
+    const mitAR=$('ar').checked;$('meldung').textContent=mitAR?'Kamera wird gestartet ...':'';
+    try{await starteAnsicht(mitAR);$('meldung').textContent=''}
+    catch(e){console.error(e);$('stage').replaceChildren();await starteAnsicht(false);$('meldung').textContent='Die Kamera konnte nicht gestartet werden. Bitte Kamerazugriff für diese Seite erlauben. Es geht ohne Marker weiter.'}
+    $('ar').disabled=true;figurJetzt='prof';
+    if(zustand&&zustand.phase!=='lobby'){letzteSzene=-1;darstellen(zustand)}
+  })());
+}
 function darstellen(z){
-  if(z.phase==='zurueck'){zeige('s-lobby');return}
+  if(z.phase==='zurueck'){zustand=null;wartebild();return}
   zustand=z;
-  if(z.phase==='lobby'){liste(z.spieler);return}
+  if(z.phase==='lobby'){liste(z.spieler);if(!istHost)$('punkte').replaceChildren(...z.spieler.map(p=>li(p.name,'dabei')));return}
   zeige('s-spiel');
   $('runde').textContent=z.phase==='ende'?'Spielende':`Runde ${z.runde} von ${z.von}`;
   $('wert').textContent=z.wert?`Für ${z.wert} ${z.wert===1?'Punkt':'Punkte'}`:'';
@@ -109,7 +119,11 @@ function darstellen(z){
   $('neu').hidden=!(istHost&&z.phase==='ende');
 }
 function li(a,b=''){const e=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;e.append(x,y);return e}
-function liste(s){$('liste').replaceChildren(...s.map(p=>li(p.name,p.bereit?'bereit':'wartet')))}
+function liste(s){$('liste').replaceChildren(...s.map(p=>li(p.name,'dabei')))}
+function wartebild(){
+  stille();zeige('s-spiel');$('runde').textContent='';$('wert').textContent='';$('hinweise').replaceChildren();
+  $('bubble').textContent='Du bist dabei. Warte, bis der Gastgeber startet.';$('buzz').disabled=true;$('buzz').textContent='BUZZER';$('antwort').hidden=true;
+}
 
 // ---------- Spielleitung (nur Gastgeber) ----------
 let G,uhren=[];
@@ -205,16 +219,21 @@ function vonSpieler(id,m){
   }
   netz.send(id,{du:id});sende();
 }
+function einstellungen(mitFreunden){
+  istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);
+  spieler=[{id:'host',name:name_()||(mitFreunden?'Gastgeber':'Du'),punkte:0}];
+  $('titel').textContent=mitFreunden?'Freunde einladen':'Alleine spielen';
+  $('hostbox').hidden=!mitFreunden;zeige('s-lobby');lobby();
+}
 async function eroeffnen(){
   const code=Math.random().toString(36).slice(2,10);
-  $('info').textContent='Verbinde mit dem Server ...';
+  $('info').textContent='Verbinde mit dem Server ...';$('host').disabled=$('allein').disabled=true;
   try{netz=await gastgeberNetz(code,vonSpieler)}
-  catch(e){$('info').textContent='Kein Server erreichbar. Bitte Internet prüfen und Seite neu laden.';return}
-  istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);$('info').textContent='';
-  spieler=[{id:'host',name:name_()||'Gastgeber',punkte:0}];
+  catch(e){$('info').textContent='Kein Server erreichbar. Bitte Internet prüfen.';$('host').disabled=$('allein').disabled=false;return}
+  $('info').textContent='';
   const url=`${location.origin}${location.pathname}?raum=${code}&s=${netz.server}`;
   const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
-  $('link').textContent=url;$('link').href=url;$('hostbox').hidden=false;zeige('s-lobby');lobby();
+  $('link').textContent=url;$('link').href=url;einstellungen(true);
 }
 async function beitreten(){
   $('info').textContent='Verbinde mit dem Server ...';
@@ -225,7 +244,7 @@ async function beitreten(){
   const fehler=t=>{zeige('s-start');$('info').textContent=t;$('join').disabled=false};
   try{
     netz=await spielerNetz(raum,id,Number(new URLSearchParams(location.search).get('s'))||0,m=>{
-      if(m.du){ich=m.du;if(!drin){drin=true;$('info').textContent='';zeige('s-lobby')}return}
+      if(m.du){ich=m.du;if(!drin){drin=true;$('info').textContent='';wartebild();oeffneAnsicht()}return}
       if(m.phase==='voll'){drin=true;fehler('Das Spiel ist voll oder läuft schon.');return}
       darstellen(m);
     },()=>netz?.send({art:'neu',name:name_()}));
@@ -240,22 +259,15 @@ async function beitreten(){
 }
 
 // ---------- Bedienung ----------
-if(raum){$('join').hidden=false;$('host').hidden=true}
+if(raum){$('join').hidden=false;$('wahl').hidden=true}
+$('allein').onclick=()=>{tonStart();einstellungen(false)};
 $('host').onclick=()=>{tonStart();eroeffnen()};
-$('join').onclick=()=>{$('join').disabled=true;beitreten()};
-$('bereit').onclick=async()=>{
-  $('bereit').disabled=true;$('bereit').textContent='Lädt ...';tonStart();
-  navigator.wakeLock?.request('screen').catch(()=>{});
-  zeige('s-spiel'); // AR braucht eine sichtbare Fläche
-  try{await starteAnsicht($('ar').checked)}
-  catch(e){console.error(e);$('stage').replaceChildren();await starteAnsicht(false);alert('Die Kamera konnte nicht gestartet werden. Es geht ohne Marker weiter.')}
-  figurJetzt='prof';
-  if(!zustand||zustand.phase==='lobby')zeige('s-lobby');else{letzteSzene=-1;darstellen(zustand)}
-  $('bereit').textContent='Ansicht bereit';$('ar').disabled=true;
-  if(istHost)$('los').hidden=false;
-  an({art:'bereit'});
+$('join').onclick=()=>{$('join').disabled=true;tonStart();beitreten()};
+$('los').onclick=async()=>{
+  $('los').disabled=true;tonStart();zeige('s-spiel');
+  $('bubble').textContent='Gleich geht es los.';$('buzz').disabled=true;
+  await oeffneAnsicht();$('los').disabled=false;spielStart();
 };
-$('los').onclick=spielStart;
 $('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
 $('buzz').onclick=()=>an({art:'buzz'});
 $('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
