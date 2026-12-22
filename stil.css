@@ -1,38 +1,92 @@
-:root{--bg:#fff;--fg:#111;--mid:#888;--soft:#e8e8e8;color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
-main{max-width:440px;margin:0 auto;padding:12px}
+/* Bar am späten Abend. Drei Farben: Schwarz, Dunkelrot, Gold. Alles andere ist daraus gemischt. */
+@font-face{font-family:Yeseva;src:url(schriften/yeseva.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Alegreya;src:url(schriften/alegreya-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Alegreya;font-weight:700;src:url(schriften/alegreya-700.woff2) format('woff2');font-display:swap}
+:root{--schwarz:#0f0a0a;--gold:#e2b866;--rot:#8f1227;--text:color-mix(in srgb,var(--gold) 35%,#fff);
+  --tisch:color-mix(in srgb,var(--gold) 9%,var(--schwarz));--linie:color-mix(in srgb,var(--gold) 40%,var(--schwarz));--leise:color-mix(in srgb,var(--text) 76%,var(--schwarz));
+  color-scheme:dark}
+html{background:var(--schwarz)}
+body{margin:0;min-height:100dvh;font-variant-numeric:lining-nums;color:var(--text);font:18px/1.4 Alegreya,system-ui,sans-serif;
+  /* warmes Licht von einer Lampe über dem Tresen */
+  background:radial-gradient(120% 60vh at 50% -12vh,var(--rot),transparent) no-repeat}
+main{max-width:440px;margin:0 auto;padding:16px 16px max(24px,env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
-h1{margin:8px 0 16px}
-input:not([type=checkbox]),select,button{font:inherit;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid var(--fg);background:var(--bg);color:var(--fg)}
-button{font-weight:600}
-button:disabled{border-color:var(--soft);color:var(--mid)}
-.voll,#name,select{display:block;width:100%;margin:8px 0}
-.zeile{display:flex;gap:8px;align-items:center;margin:8px 0}
-.zeile input:not([type=checkbox]){flex:1;min-width:0}
-#buzz{font-size:24px;padding:20px}
-#buzz:not(:disabled),#mikro,#stumm[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-#qr{max-width:220px;margin:auto}#qr svg{width:100%;height:auto}
-#link{word-break:break-all;color:var(--fg)}
-a{color:var(--fg)}
-.kopf{display:flex;justify-content:space-between;font-weight:600}
-#stage{position:relative;overflow:hidden;width:100%;height:52vh;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fdf6e3,#b9c6f0);touch-action:none;z-index:0}
-#bubble{border:2px solid var(--fg);border-radius:16px;padding:10px;min-height:66px;margin:8px 0;text-align:center}
-ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;border-bottom:1px solid var(--soft);padding:4px 0}
-#stage[data-figur=lehr]{background:radial-gradient(circle at 50% 35%,#fff3e6,#cbb5de)}
-#stage[data-figur=gob]{background:radial-gradient(circle at 50% 35%,#f3f6d8,#8f8a6a)}
-.spiel{text-align:left}.spiel strong,.spiel span{display:block}.spiel span{font-weight:400}
-fieldset{border:0;padding:0;margin:8px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}legend{float:left;padding:0}
-fieldset label{display:flex;gap:6px;align-items:center;min-height:44px}
-input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--fg)}
-#trinkt,#nietrinkt{font-weight:700;font-size:20px;text-align:center;margin:8px 0}
-#niesatz{font-size:26px;line-height:1.3;font-weight:600;margin:24px 0;min-height:104px;overflow-wrap:break-word;hyphens:auto}
-#niefuer:empty{display:none}
-#niespruch{text-align:center}
-#nieknoepfe [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-#verteilen h2{font-size:20px;margin:12px 0 4px}
-#alarm{position:fixed;inset:0;z-index:10;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--fg);color:var(--bg)}
-#alarm h1{font-size:44px;line-height:1.1;margin:0 0 12px}#alarm p{font-size:24px;margin:0 0 32px}
-/* höchstens ein Wechsel pro Sekunde, nur kurz */
-#alarm.blinkt{animation:blinken 1s steps(1) 5}
-@keyframes blinken{50%{background:var(--bg);color:var(--fg)}}
-@media (prefers-reduced-motion:reduce){#alarm.blinkt{animation:none}}
+h1,h2,.spiel strong,#niesatz,#buzz,#trinkt,#nietrinkt{font-family:Yeseva,Georgia,serif;font-weight:400}
+h1,.spiel strong,#trinkt,#nietrinkt,.haupt:not(:disabled){color:var(--gold)}
+h1{font-size:46px;line-height:1.05;margin:28px 0 12px;text-wrap:balance}
+h2{font-size:24px;margin:28px 0 8px}
+p{margin:8px 0;text-wrap:pretty}
+a{color:var(--gold)}
+button,input:not([type=radio]),select{font:inherit;box-sizing:border-box;min-height:52px;padding:12px 18px;border-radius:26px;border:1px solid var(--linie);background:var(--tisch);color:var(--text)}
+button{font-weight:700;cursor:pointer}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{color:var(--leise);background:transparent;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+::placeholder{color:var(--leise);opacity:1}
+.voll,#name,select{display:block;width:100%;margin:10px 0}
+.haupt:not(:disabled),#mikro{background:var(--rot);border-color:var(--rot)}
+.leise{background:transparent;border-color:transparent;color:var(--leise);font-weight:400}
+.zeile{display:flex;gap:8px;align-items:center;margin:8px 0}.zeile input{flex:1;min-width:0}
+
+/* Abfrage ab 18 */
+#s-alter{min-height:84dvh;display:flex;flex-direction:column;justify-content:center}#s-alter h1{font-size:min(14.5vw,62px)}#s-alter .voll{margin-top:28px}
+
+/* Angaben zur Person */
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:10px;align-items:center}
+legend{float:left;padding:0;margin-right:4px}
+fieldset label{flex:1;position:relative;display:grid;place-items:center;min-height:52px;border-radius:26px;border:1px solid var(--linie);cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+fieldset label:has(:checked){background:var(--gold);color:var(--schwarz);border-color:var(--gold);font-weight:700}
+fieldset label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
+
+/* Spiele wie auf einer Getränkekarte */
+#spiele{border-top:1px solid var(--linie)}
+.spiel{margin:0;padding:18px 0;text-align:left;font-weight:400;background:none;border:0;border-bottom:1px solid var(--linie);border-radius:0}
+.spiel strong{display:block;font-size:30px;line-height:1.15;margin-bottom:4px}
+.spiel span{display:block;color:var(--leise)}
+
+/* Lobby */
+#s-lobby label{display:grid;grid-template-columns:110px 1fr;align-items:center}
+#hostbox{text-align:center}
+#qr{max-width:220px;margin:16px auto;padding:12px;background:var(--gold);border-radius:16px}#qr svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+#link{word-break:break-all;font-size:15px;color:var(--leise)}
+#gruppe{font-weight:700;margin-top:20px}#gruppe:empty,#lobbyinfo:empty,#info:empty,#meldung:empty{display:none}
+#beschreibung,#lobbyinfo{color:var(--leise)}
+ul{list-style:none;padding:0;margin:12px 0}
+li{border-bottom:1px solid var(--linie);padding:8px 0}
+ul li{display:flex;justify-content:space-between}
+li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lining-nums tabular-nums}
+
+/* Wer bin ich? */
+.kopf{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--leise)}
+#stage{position:relative;overflow:hidden;width:100%;height:46vh;border-radius:24px;touch-action:none;z-index:0;
+  background:radial-gradient(75% 65% at 50% 32%,color-mix(in srgb,var(--gold) 75%,var(--rot)),var(--rot) 60%,color-mix(in srgb,var(--rot) 35%,var(--schwarz)))}
+#trinkt,#nietrinkt{font-size:26px;line-height:1.2;text-align:center;margin:14px 0}
+#bubble{min-height:50px;margin:12px 0;padding:12px 16px;text-align:center;background:var(--gold);color:var(--schwarz);border-radius:20px}
+#bubble:empty{visibility:hidden}
+#buzz{font-size:30px;padding:16px;border-radius:44px;min-height:84px}
+#buzz:not(:disabled){background:var(--rot);color:var(--gold);border:0;box-shadow:0 6px 0 color-mix(in srgb,var(--rot) 55%,var(--schwarz))}
+#buzz:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--rot) 55%,var(--schwarz))}
+#buzz:disabled{font:400 18px Alegreya,system-ui,sans-serif}
+#verteilen h2{margin:16px 0 4px}
+#verteilen:not([hidden])~#buzz,#verteilen:not([hidden])~#bubble,#antwort:not([hidden])~#bubble{display:none}
+#hinweise{padding-left:28px}#hinweise li::marker{color:var(--leise)}
+#stumm{width:100%}#stumm[aria-pressed=true]{background:var(--gold);color:var(--schwarz)}
+
+/* Ich hab noch nie */
+#niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--gold);color:var(--schwarz);font-weight:700}#niefuer:empty{display:none}
+#niesatz{font-size:35px;line-height:1.2;margin:16px 0;min-height:36vh;display:grid;align-content:center;overflow-wrap:break-word}
+#nieknoepfe [aria-pressed=true]{background:var(--rot);border-color:var(--rot);color:var(--gold)}
+#nieergebnis{margin-bottom:28px}#nietrinkt{font-size:32px}#niespruch{text-align:center}
+
+/* Du musst trinken: das Glas läuft voll */
+#alarm{position:fixed;inset:0;z-index:10;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz)}
+#alarm::before{content:"";position:absolute;inset:0;background:var(--rot);animation:fuellen 1.6s cubic-bezier(.3,.7,.3,1) both}
+#alarm>*{position:relative}
+#alarm h1{font-size:min(16vw,64px);line-height:1;margin:0 0 16px}#alarm p{font-size:24px;margin:0 0 40px}
+#alarm button{background:var(--gold);color:var(--schwarz);border:0;min-height:64px;border-radius:32px;font-size:22px}
+@keyframes fuellen{from{transform:translateY(100%)}}
+/* Ohne Vibration zusätzlich blinken: höchstens ein Wechsel pro Sekunde, nur kurz */
+#alarm.blinkt::before{animation:fuellen .9s cubic-bezier(.3,.7,.3,1) both,blinken 1s steps(1) .9s 5}
+@keyframes blinken{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#alarm::before,#alarm.blinkt::before{animation:none}}

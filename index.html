@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0a0a">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="stil.css?v=15">
+<link rel="stylesheet" href="stil.css?v=16">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -13,20 +14,20 @@
 <main>
 <section id="s-alter">
   <h1>Spieleabend</h1>
-  <p>Diese Spiele sind für Erwachsene. Es geht um Humor, Erotik und Trinken.</p>
+  <p>Hier wird geraten, gebeichtet und getrunken. Mit Humor, etwas Erotik und nur für Erwachsene.</p>
   <p>Niemand muss trinken oder eine Frage beantworten.</p>
-  <button id="ab18" class="voll">Ich bin mindestens 18</button>
+  <button id="ab18" class="voll haupt">Ich bin mindestens 18</button>
 </section>
 
 <section id="s-start" hidden>
-  <h1>Spieleabend</h1>
+  <h1>Na, wer spielt mit?</h1>
   <input id="name" placeholder="Dein Name" maxlength="14" aria-label="Dein Name">
   <div id="angaben"></div>
   <div id="wahl">
-    <h2>Spiel wählen</h2>
+    <h2>Worauf habt ihr Lust?</h2>
     <div id="spiele"></div>
   </div>
-  <button id="join" class="voll" hidden>Mitspielen</button>
+  <button id="join" class="voll haupt" hidden>Mitspielen</button>
   <p id="info" role="status"></p>
 </section>
 
@@ -43,12 +44,12 @@
   <ul id="liste"></ul>
   <label>Figur<select id="figur"><option value="lehr">Moderatorin</option><option value="prof">Professor</option><option value="gob">Goblin</option></select></label>
   <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
-  <button id="los" class="voll">Starten</button>
-  <button id="zurueck" class="voll">Anderes Spiel wählen</button>
+  <button id="los" class="voll haupt">Starten</button>
+  <button id="zurueck" class="voll leise">Anderes Spiel wählen</button>
 </section>
 
 <section id="s-warten" hidden>
-  <h1>Du bist dabei</h1>
+  <h1>Du bist dabei. Glas voll?</h1>
   <p id="wartetext" role="status"></p>
   <ul id="warteliste"></ul>
 </section>
@@ -60,11 +61,11 @@
   <div id="nieknoepfe">
     <button id="nieja" class="voll">Doch, hab ich</button>
     <button id="nienein" class="voll">Noch nie</button>
-    <button id="nieweiss" class="voll">Sag ich nicht</button>
+    <button id="nieweiss" class="voll leise">Sag ich nicht</button>
   </div>
   <div id="nieergebnis" aria-live="polite"><p id="nietrinkt"></p><p id="niespruch"></p></div>
   <button id="nieaufloesen" class="voll" hidden>Jetzt auflösen</button>
-  <button id="nieweiter" class="voll" hidden>Weiter</button>
+  <button id="nieweiter" class="voll haupt" hidden>Weiter</button>
   <ul id="niepunkte"></ul>
 </section>
 
@@ -75,7 +76,7 @@
   <p id="trinkt" aria-live="polite" hidden></p>
   <div id="verteilen" hidden><h2 id="verteilentitel"></h2><div id="verteilenliste"></div><button id="zufall" class="voll">Zufall entscheidet</button></div>
   <div id="bubble" aria-live="polite"></div>
-  <button id="buzz" class="voll" disabled>BUZZER</button>
+  <button id="buzz" class="voll" disabled>Ich weiß es!</button>
   <form id="antwort" hidden>
     <button type="button" id="mikro" class="voll">Namen sagen</button>
     <div class="zeile"><input id="text" placeholder="oder tippen" aria-label="Antwort tippen"><button>OK</button></div>
@@ -87,8 +88,8 @@
 </section>
 
 <div id="hostleiste" hidden>
-  <button id="neu" class="voll" hidden>Nochmal spielen</button>
-  <button id="ende" class="voll">Zur Spieleliste</button>
+  <button id="neu" class="voll haupt" hidden>Nochmal spielen</button>
+  <button id="ende" class="voll leise">Zur Spieleliste</button>
 </div>
 
 <div id="alarm" role="alertdialog" aria-labelledby="alarmtitel" hidden>
@@ -97,6 +98,6 @@
   <button id="getrunken">Getrunken</button>
 </div>
 </main>
-<script type="module" src="spiel.js?v=15"></script>
+<script type="module" src="spiel.js?v=16"></script>
 </body>
 </html>

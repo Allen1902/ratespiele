@@ -5,7 +5,7 @@ const wurzel=new THREE.Group();wurzel.scale.setScalar(1.85);
 const figur=new THREE.Group();wurzel.add(figur);
 
 // ---------- Boden ----------
-const boden=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,.05,64),new THREE.MeshStandardMaterial({color:0x9b6b43,roughness:.7}));
+const boden=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,.05,64),new THREE.MeshStandardMaterial({color:0x5c0c1a,roughness:.7}));
 boden.position.y=-.027;wurzel.add(boden);
 
 // ---------- Modell laden ----------

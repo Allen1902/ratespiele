@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=14';
+import {createFiguren} from './figuren.js?v=16';
 import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=14';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
-import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=14';
+import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=16';
 import {alarm} from './alarm.js?v=15';
 import {starteNochNie} from './nochnie.js?v=14';
 
@@ -94,7 +94,7 @@ function darstellen(z){
   if(z.szene!==letzteSzene){letzteSzene=z.szene;$('bubble').textContent=z.text;const p=sprich(z).catch(()=>4);if(istHost)G.spricht=p}
   const dran=z.buzzer===ich;
   $('buzz').disabled=!(z.phase==='hinweis'&&!z.gesperrt.includes(ich));
-  $('buzz').textContent=z.buzzer&&!dran?`${z.spieler.find(p=>p.id===z.buzzer)?.name} antwortet`:z.gesperrt.includes(ich)?'Gesperrt bis zum nächsten Hinweis':'BUZZER';
+  $('buzz').textContent=z.buzzer&&!dran?`${z.spieler.find(p=>p.id===z.buzzer)?.name} antwortet`:z.gesperrt.includes(ich)?'Gesperrt bis zum nächsten Hinweis':'Ich weiß es!';
   if(dran&&$('antwort').hidden){$('text').value='';$('mikro').textContent='Namen sagen'}
   $('antwort').hidden=!dran;
   $('gilt').hidden=!(istHost&&z.falsch);

@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const assert=require('assert');
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const fehler=[];
- async function handy(url){const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
+ async function handy(url){const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await c.newPage();
   await c.addInitScript(()=>{window.TEST_SERVER=['ws://localhost:8899'];
    // 3D ist fuer die Ablauftests nicht noetig, nur einzelne Bilder zeichnen
    const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1500)});
@@ -24,7 +24,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
   for(const p of alle)await p.waitForFunction(i=>document.querySelector('#nierunde').textContent===`Runde ${i} von 5`&&document.querySelector('#nieergebnis').hidden,i);
   const f=await h.textContent('#niefuer');const erw=/Frauen/.test(f)?[0,1,1]:/Männer/.test(f)?[1,0,0]:[1,1,1];if(f)gez++;
   for(let k=0;k<3;k++)assert.equal(await alle[k].isVisible('#nieja'),!!erw[k]);
-  if(i===1)await shot(g[0],'3');
+  if(i===1){await shot(g[0],'3')};
   if(i===2)await h.click('#nieaufloesen');
   else for(let k=0;k<3;k++)if(erw[k])await alle[k].click(k===1?'#nieja':k===2?'#nieweiss':'#nienein');
   for(const p of alle)await p.waitForSelector('#nieergebnis:not([hidden])');
@@ -36,7 +36,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  await h.click('[data-spiel=wer]');await h.waitForTimeout(300);assert(/Wer bin/.test(await g[0].textContent('#wartetext')));await shot(h,'6');
  await h.click('#los');
  await g[0].waitForFunction(()=>!document.querySelector('#buzz').disabled&&!document.querySelector('#s-spiel').hidden,null,{timeout:90000});
- await g[0].click('#buzz');await g[0].fill('#text','Quatsch');await g[0].click('#antwort .zeile button');
+ await shot(g[0],'8'); await g[0].click('#buzz');await g[0].fill('#text','Quatsch');await g[0].click('#antwort .zeile button');
  await h.waitForFunction(()=>/Berta trinkt 1 Schluck/.test(document.querySelector('#trinkt').textContent));console.log('falsch ok');
  await h.waitForSelector('#gilt:not([hidden])');await shot(h,'7');
  await h.click("#gilt");await g[1].waitForFunction(()=>/Berta verteilt 3 Schlucke/.test(document.querySelector('#trinkt').textContent));console.log('gilt ok');
@@ -45,7 +45,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  assert(!(await h.isVisible('#verteilen')));await shot(g[0],'v1');
  await g[0].click('#verteilenliste button:has-text("Carla")');
  await g[1].waitForSelector('#alarm:not([hidden])');assert.equal(await g[1].evaluate(()=>vib.length),1);assert(!(await h.isVisible('#alarm'))&&!(await g[0].isVisible('#alarm')));
- await shot(g[1],'v2');console.log(await g[1].textContent('#alarmtext'));
+ await g[1].waitForTimeout(1700);await shot(g[1],'v2');console.log(await g[1].textContent('#alarmtext'));
  await g[1].click('#getrunken');await g[1].waitForSelector('#alarm',{state:'hidden'});
  await g[1].waitForFunction(()=>/Runde 2/.test(document.querySelector('#runde').textContent)&&!document.querySelector('#buzz').disabled,null,{timeout:60000});
  await g[1].click('#buzz');await g[1].fill('#text','x');await g[1].click('#antwort .zeile button');await h.waitForSelector('#gilt:not([hidden])');await h.click('#gilt');

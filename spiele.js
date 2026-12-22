@@ -1,8 +1,8 @@
 // Liste der Spiele auf dem Startbildschirm.
 // felder: welche Einstellungen vor dem Start erscheinen (IDs aus index.html)
 export const SPIELE=[
-  {id:'wer',name:'Wer bin ich?',text:'Hinweise hören, buzzern, raten. Mit Moderatorin.',min:1,felder:['figur','runden']},
-  {id:'nie',name:'Ich hab noch nie',text:'Geheim antworten, dann trinken. Ohne Moderatorin, ab 2 Personen.',min:2,felder:['runden']},
+  {id:'wer',name:'Wer bin ich?',text:'Wer falsch rät, trinkt. Wer richtig rät, lässt trinken. Mit Moderatorin.',min:1,felder:['figur','runden']},
+  {id:'nie',name:'Ich hab noch nie',text:'Geheim gebeichtet, öffentlich getrunken. Ab 2\u00a0Personen.',min:2,felder:['runden']},
 ];
 
 // Angaben zur Person. Weitere Angaben oder Auswahlmöglichkeiten einfach ergänzen,

@@ -1,5 +1,5 @@
 // Figuren mit Mimik, Blickkontakt und kurzen Wegen
-import {createLehrerin} from './lehrerin.js?v=14';
+import {createLehrerin} from './lehrerin.js?v=16';
 export function createFiguren(THREE,scene){
 const S=Math.sin,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
 let mood='idle',talkUntil=0,t=0,start=null,jetzt=0,who='prof';
@@ -151,7 +151,7 @@ build('prof');
 function teilchen(n,geo,farben){return Array.from({length:n},(_,i)=>{const p=new THREE.Mesh(geo,flach(farben[i%farben.length]));p.visible=false;p.userData.i=i/n;scene.add(p);return p})}
 const tears=teilchen(20,new THREE.SphereGeometry(.045,8,8),[0x55b7f0]);
 const dampf=teilchen(16,new THREE.SphereGeometry(.1,10,8),[0xf2f2f7]);
-const konfetti=teilchen(110,new THREE.PlaneGeometry(.08,.14),[0xe8434f,0xf6b92b,0x2aa9e0,0x52c06a,0x9b59d0]);
+const konfetti=teilchen(110,new THREE.PlaneGeometry(.08,.14),[0xe2b866,0xb01a34,0xf3dcae]);
 
 // ---------- Mimik je Stimmung ----------
 // lid: Augen offen (0 zu, 1 normal, 1.3 weit) · lach: untere Lider · hoch: Brauen · boese: + wütend, - traurig
