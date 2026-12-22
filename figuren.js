@@ -1,4 +1,5 @@
 // Figuren mit Mimik, Blickkontakt und kurzen Wegen
+import {createLehrerin} from './lehrerin.js?v=3';
 export function createFiguren(THREE,scene){
 const S=Math.sin,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
 let mood='idle',talkUntil=0,t=0,start=null,jetzt=0,who='prof';
@@ -114,31 +115,6 @@ prof(){
   cone(.12,.2,0x6fdc52,fl,0,-.05,0,false);cyl(.045,.045,.14,0xbfe8ff,fl,0,.2,0,false);
   lL=bein(-1,.2,0x3a4a6b,0x5a3724);lR=bein(1,.2,0x3a4a6b,0xc8323c);
 },
-lehr(){
-  const haut=0xeeb48e,haar=0x8a3218,anzug=0x1f7a74;
-  body=grp(man,0,1.2,0);
-  cyl(.27,.24,.42,anzug,body,0,.21,0);cyl(.31,.27,.45,anzug,body,0,.62,0);
-  box(.16,.32,.04,0xfff8ee,body,0,.68,.29);
-  for(let i=0;i<3;i++)ball(.028,0xf0b132,body,0,.45-i*.13,.28-i*.012,false);
-  torus(.19,.07,0xf0a22c,body,0,.88,0).rotation.x=Math.PI/2;box(.12,.32,.05,0xf0a22c,body,.09,.7,.33).rotation.z=.22;
-  head=grp(body,0,.94,0);ball(.43,haut,head,0,.43,0);
-  for(let i=0;i<30;i++){const a=Math.PI*.46+(i%15)/14*Math.PI*1.08,y=i<15?.64:.34;ball(.18,haar,head,S(a)*.41,y,Math.cos(a)*.4,false)}
-  for(const[x,y,z]of[[0,.86,-.02],[-.22,.8,.12],[.02,.86,.14],[.23,.78,.11],[.34,.66,.1]])ball(.18,haar,head,x,y,z,false);
-  gesicht=machGesicht({cy:.43,rx:.43,ry:.43,rz:.43,auge:.11,abstand:.155,augeY:.49,iris:0x2f9d55,haut,lid:0x9a6a9e,
-    braue:0x6d2613,braueDick:.022,mundY:.19,mundB:.13,mundH:.17,lippe:0xc0334a,lippeDick:.03,zahn:0xfffaf0});
-  ball(.055,0xe59a7c,head,0,.35,.44,false);
-  for(const s of[-1,1]){
-    const glas=torus(.135,.017,0x2b2b3a,head,s*.165,.485,.485);glas.scale.y=.82;
-    ball(.045,0xf0b132,head,s*.44,.27,.04,false);
-  }
-  box(.07,.017,.02,0x2b2b3a,head,0,.51,.49);
-  aL=arm(-1,anzug,haut,.31);aR=arm(1,anzug,haut,.31);
-  cyl(.028,.028,.24,0xfff8ee,aR.h,0,-.08,.08,false).rotation.x=1.2;
-  lL=bein(-1,.15,0x2d2f45,0x8d1f35,.1);lR=bein(1,.15,0x2d2f45,0x8d1f35,.1);
-  const tafel=grp(man,0,0,-.95);box(2.1,1.3,.08,0xa9743f,tafel,0,1.9,0,true);box(1.96,1.16,.02,0x2f5c48,tafel,0,1.9,.05);
-  for(const[x,y,w]of[[-.55,2.3,.6],[.45,2.15,.75],[-.5,1.75,.7]])box(w,.022,.01,0xe9f2e4,tafel,x,y,.07);
-  for(const s of[-1,1])box(.08,1.3,.08,0xa9743f,tafel,s*.9,.65,0);
-},
 gob(){
   const haut=0x86b84c,dunkel=0x6c9a38;
   body=grp(man,0,1.15,0);
@@ -158,12 +134,16 @@ gob(){
   aL=arm(-1,haut,haut,.44);aR=arm(1,haut,haut,.44);
   lL=bein(-1,.23,haut,0x4a2f1c,.12);lR=bein(1,.23,haut,0x4a2f1c,.12);
 }};
-const GROESSE={prof:[1,1,1],lehr:[1,1.04,1],gob:[.95,.82,.95]};
-const BODEN={prof:0x7d8fd0,lehr:0x9c7fb8,gob:0x8a7a52};
+const GROESSE={prof:[1,1,1],gob:[.95,.82,.95]};
+const BODEN={prof:0x7d8fd0,gob:0x8a7a52};
 let cur={};
+let lehrerin;
 function build(id){
-  if(man)scene.remove(man);who=id;special=null;man=grp(scene);make[id]();man.scale.set(...GROESSE[id]);
-  boden.material=mat(BODEN[id]);cur={};
+  if(man)scene.remove(man);who=id;special=null;man=null;cur={};
+  const echt=id==='lehr';boden.visible=ring.visible=!echt;
+  if(lehrerin)lehrerin.gruppe.visible=echt;
+  if(echt){if(!lehrerin){lehrerin=createLehrerin(THREE);scene.add(lehrerin.gruppe)}return}
+  man=grp(scene);make[id]();man.scale.set(...GROESSE[id]);boden.material=mat(BODEN[id]);
 }
 build('prof');
 
@@ -230,6 +210,13 @@ let zuvor=0;
 function update(ms,kamera){
   jetzt=ms;if(start===null)start=ms;t=Math.max(0,ms-start)/1000;
   const r=klemm((ms-zuvor)/1000*9,0,1);zuvor=ms;
+  konfetti.forEach((o,i)=>{o.visible=mood==='joy';const k=(t*.4+o.userData.i*7.3)%1;
+    o.position.set(S(i*12.9)*1.5,3.8-k*3.8,S(i*7.7)*1.1);o.rotation.set(t*4+i,t*3,i)});
+  if(who==='lehr'){
+    tears.forEach(o=>o.visible=false);dampf.forEach(o=>o.visible=false);konfetti.forEach(o=>o.position.z-=1.3);
+    lehrerin.update(ms,mood,t,t<talkUntil,kamera);
+    return weich('nah',mood==='frech'?.85:mood==='cry'||mood==='laugh'?.6:mood==='bored'?.45:0,r*.3);
+  }
   const p=haltung(),m=mimik();
   man.position.set(weich('x',p.x,r),weich('y',p.y,r*2>1?1:r*2),weich('z',p.z,r));
   man.rotation.y=weich('dreh',p.dreh,r)+p.spin;
@@ -261,9 +248,9 @@ function update(ms,kamera){
     o.position.set(kopfOrt.x+s*(.22+k*(.35+o.userData.i*.3)),kopfOrt.y+.56+k*.4-k*k*1.6,kopfOrt.z+.55)});
   dampf.forEach((o,i)=>{o.visible=mood==='rage'||mood==='hair';const k=(t*1.3+o.userData.i*3)%1,s=i%2?1:-1;
     o.position.set(kopfOrt.x+s*(.55+k*.35),kopfOrt.y+.7+k*.6,kopfOrt.z);o.scale.setScalar(.35+k*.8)});
-  konfetti.forEach((o,i)=>{o.visible=mood==='joy';const k=(t*.4+o.userData.i*7.3)%1;
-    o.position.set(S(i*12.9)*1.5,3.8-k*3.8,S(i*7.7)*1.1);o.rotation.set(t*4+i,t*3,i)});
   return weich('nah',m.nah,r*.35);
 }
-return{update,setMood,talk,build};
+// Kameraeinstellung passend zur Figur
+const sicht=nah=>who==='lehr'?lehrerin.sicht(nah):{x:0,y:mix(2.35,2.45,nah),blick:mix(1.75,2.05,nah),weit:mix(5.9,4.3,nah)};
+return{update,setMood,talk,build,sicht};
 }

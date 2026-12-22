@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=8';
-import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=6';
+import {createFiguren} from './figuren.js?v=10';
+import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=9';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz} from './netz.js';
@@ -18,7 +18,7 @@ function stille(){auftrag++;quellen.forEach(q=>{try{q.stop()}catch(e){}});quelle
 async function sprich(z){
   stille();const geschaetzt=z.teile.reduce((s,t)=>s+t[1].split('|').pop().length*.075+.6,0);if(!tonAn)return geschaetzt;
   const meins=auftrag,v=STIMME[z.figur];
-  const saetze=await lade(`voices/${v}/saetze.json?v=6`);
+  const saetze=await lade(`voices/${v}/saetze.json?v=9`);
   const person=z.pid!=null?await lade(`voices/${v}/p${z.pid}.json`):{};
   const bufs=[];
   for(const [art,text,pause=0] of z.teile){
@@ -52,8 +52,8 @@ function starteAnsicht(){
     const w=box.clientWidth,h=box.clientHeight;if(!w)return;
     r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
     // Bei Sprüchen fährt die Kamera näher ans Gesicht
-    const eng=Math.max(1,.82/cam.aspect),weit=mix(5.9,4.3,nah)*eng;
-    cam.position.set(0,mix(2.35,2.45,nah),weit);cam.lookAt(0,mix(1.75,2.05,nah),0);
+    const eng=Math.max(1,.82/cam.aspect),v=figuren.sicht(nah);
+    cam.position.set(v.x,v.y,v.weit*eng);cam.lookAt(v.x,v.blick,0);
     nah=figuren.update(ms,cam.position);r.render(sc,cam);
   });
 }
@@ -253,6 +253,8 @@ $('los').onclick=async()=>{
 };
 $('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
 $('buzz').onclick=()=>an({art:'buzz'});
+// Modell der Lehrerin schon beim Auswählen laden
+$('figur').onchange=()=>{if($('figur').value==='lehr')fetch('modelle/lehrerin.glb?v=1').catch(()=>{})};
 $('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
 $('gilt').onclick=()=>{const f=G.z.falsch;if(f){G.z.gesperrt=[];richtig(f.id,f.punkte)}};
 $('mikro').onclick=()=>{

@@ -17,17 +17,17 @@ joy:['Hurra! Das war richtig!','Großartig! Ich tanze für dich!'],
 cry:['Ach nein, leider daneben.','Knapp vorbei ist auch traurig.'],
 laugh:['Hihi, das war lustig. Aber leider falsch.'],
 sulk:['Keiner? Na gut, nächstes Mal.']}};
-const INTRO={prof:'Guten Tag. Ich bin der Professor. Glaube ich jedenfalls.',lehr:'Guten Abend, meine Lieben. Ich bin Frau Doktor Spitz. Setzen.',gob:'Hehe! Der Goblin ist da. Haltet eure Taschen fest.'};
+const INTRO={prof:'Guten Tag. Ich bin der Professor. Glaube ich jedenfalls.',lehr:'Na, ihr Süßen. Ich bin Frau Doktor Spitz. Aber heute dürft ihr mich duzen.',gob:'Hehe! Der Goblin ist da. Haltet eure Taschen fest.'};
 const EXTRA={
 lehr:{
-hint:['Aufgepasst. Ich diktiere, ihr staunt.','Ein Hinweis. Bitte nicht abschreiben, es lohnt sich nicht.','Schaut zur Tafel. Ja, das ist die große schwarze Fläche.'],
-bored:['Ich habe Zeit. Die Ferien beginnen erst in sechs Wochen.','So viel Stille. Wie bei den Hausaufgaben.','Melden darf man sich auch ohne Ahnung. Ihr seid bestens vorbereitet.','Ich korrigiere solange eure Lebensläufe.'],
-rage:['Jetzt fliegt gleich die Kreide!','Das hatten wir in der dritten Klasse! Mehrmals!','Nachsitzen! Alle! Auch die Handys!'],
-hair:['Letzter Hinweis. Danach rufe ich eure Eltern an.'],
-joy:['Richtig. Ein Sternchen. Aber werd nicht übermütig.','Sieh an. Da hat jemand heimlich gelernt.','Korrekt. Ich bin beinahe beeindruckt.'],
-cry:['Falsch. Ich habe wirklich alles versucht.','Nein. Und dabei warst du mal meine Hoffnung.'],
-laugh:['Falsch. Aber du hast so schön dabei geguckt.','Ha! Das hänge ich im Lehrerzimmer auf.'],
-sulk:['Niemand? Ich hätte Gärtnerin werden sollen.']},
+hint:['Aufgepasst, meine Lieben.'],
+bored:['Ich lehne mich solange zurück. Lasst euch ruhig Zeit, ich genieße eure Blicke.','So eine lange Stille. Dabei hatte ich mir den Abend aufregender vorgestellt.','Während ihr grübelt, lackiere ich mir die Nägel.','Na los. Ich mag Menschen, die sich etwas trauen.'],
+rage:['Also wirklich! So viel Ahnungslosigkeit ist nicht mal mehr niedlich!','Strengt euch an! Ich habe mich doch nicht umsonst schick gemacht!','Jetzt werde ich streng. Und das wollt ihr nicht erleben. Oder doch?'],
+hair:['Letzter Hinweis. Wer jetzt richtig liegt, bekommt mein schönstes Lächeln.'],
+joy:['Oh, richtig. Kluge Köpfe finde ich ja äußerst anziehend.','Treffer. Dafür gibt es ein Küsschen. Durch die Luft, versteht sich.','Sieh an. Da wird mir ja richtig warm ums Herz.'],
+cry:['Ach nein. Und ich hatte so große Pläne mit dir.','Falsch. Schade, ich fing gerade an, dich zu mögen.'],
+laugh:['Falsch. Aber du guckst dabei so süß.','Netter Versuch. Sehr charmant und völlig daneben.'],
+sulk:['Niemand? Dann hätte ich den Abend auch mit meiner Katze verbringen können.']},
 gob:{
 hint:['Psst! Ein Geheimnis. Hab ich geklaut.','Hier, ein Hinweis. Kostet euch nur eure Socken.','Sperrt die Lauscher auf, ihr Kartoffelköpfe.'],
 bored:['Schnarch. Sogar mein Fußpilz denkt schneller.','Während ihr grübelt, esse ich eure Chips.','Na? Na? Na? Nichts. Wie schön.','Ich kratze mich solange. Überall.'],
@@ -50,6 +50,6 @@ const ANSAGE=['Hier ist Hinweis Nummer eins.','Achtung, jetzt kommt Hinweis Numm
 const NACH={
 nett:['Na, habt ihr eine Idee?','Überlegt in Ruhe.','Ich bin gespannt.'],
 prof:['Na, klingelt es? Oder ist das nur der Tinnitus?','Ich sehe viele Fragezeichen und wenig Gehirn.','Lasst euch Zeit. Ich habe nur Jahrzehnte geforscht.','Das war eigentlich schon zu leicht. Eigentlich.','Ich sehe förmlich, wie es bei euch nicht arbeitet.'],
-lehr:['Und? Keine Meldung? Wie überraschend.','Diese Gesichter. Wie vor der Mathearbeit.','Das stand alles im Buch. Welches Buch, fragt ihr? Eben.','Denkt ruhig nach. Es wäre mal etwas Neues.'],
+lehr:['Na? Oder lenke ich euch zu sehr ab?','Schaut nicht nur mich an, denkt nach. Obwohl, ein bisschen dürft ihr schon.','Ich warte. Und ich warte sehr dekorativ.','Na, Herzklopfen? Oder nur Denkschmerzen?','Wer es weiß, darf beim Buzzern ruhig forsch sein.'],
 gob:['Na, ihr Kartoffelköpfe? Keine Ahnung? Herrlich!','Hehe. Die gucken wie Frösche im Regen.','Ich verrate nichts. Außer ihr gebt mir Kekse.','So viel Grübeln. Gleich qualmen eure Ohren.']};
 export{L,INTRO,EXTRA,GRUSS,ANSAGE,NACH};
