@@ -1,10 +1,11 @@
 // Figuren mit Mimik, Blickkontakt und kurzen Wegen
-import {createLehrerin} from './lehrerin.js?v=6';
+import {createLehrerin} from './lehrerin.js?v=14';
 export function createFiguren(THREE,scene){
 const S=Math.sin,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
 let mood='idle',talkUntil=0,t=0,start=null,jetzt=0,who='prof';
 // Die Zeit beginnt bei jeder neuen Stimmung bei null, so bewegt sich die Figur auf allen Handys gleich
-const setMood=m=>{mood=m;start=jetzt;t=0;talkUntil=0};
+// Luftkuss und Partytanz kann nur die Moderatorin, die anderen jubeln
+const setMood=m=>{mood=who!=='lehr'&&(m==='kuss'||m==='tanz')?'joy':m;start=jetzt;t=0;talkUntil=0};
 const talk=sek=>{talkUntil=t+sek};
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f9a,1.7));
@@ -210,12 +211,12 @@ let zuvor=0;
 function update(ms,kamera){
   jetzt=ms;if(start===null)start=ms;t=Math.max(0,ms-start)/1000;
   const r=klemm((ms-zuvor)/1000*9,0,1);zuvor=ms;
-  konfetti.forEach((o,i)=>{o.visible=mood==='joy';const k=(t*.4+o.userData.i*7.3)%1;
+  konfetti.forEach((o,i)=>{o.visible=mood==='joy'||mood==='tanz';const k=(t*.4+o.userData.i*7.3)%1;
     o.position.set(S(i*12.9)*1.5,3.8-k*3.8,S(i*7.7)*1.1);o.rotation.set(t*4+i,t*3,i)});
   if(who==='lehr'){
     tears.forEach(o=>o.visible=false);dampf.forEach(o=>o.visible=false);konfetti.forEach(o=>o.position.z-=1.3);
     lehrerin.update(ms,mood,t,t<talkUntil,kamera);
-    return weich('nah',mood==='frech'?.85:mood==='cry'||mood==='laugh'?.6:mood==='bored'?.45:0,r*.3);
+    return weich('nah',mood==='frech'?.85:mood==='kuss'?1:mood==='cry'||mood==='laugh'?.6:mood==='bored'?.45:0,r*.3);
   }
   const p=haltung(),m=mimik();
   man.position.set(weich('x',p.x,r),weich('y',p.y,r*2>1?1:r*2),weich('z',p.z,r));

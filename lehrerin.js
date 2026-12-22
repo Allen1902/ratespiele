@@ -37,7 +37,7 @@ function richte(b,kind,ziel){const a=wp(b),von=wp(kind).sub(a).normalize(),nach=
 const WAHL={
   idle:['steh_ruhig','steh_haar'],hint:['steh_reden1','steh_reden2'],bored:['steh_haar','steh_ruhig'],
   cry:['steh_ruhig'],sulk:['steh_ruhig'],hallo:['steh_winken','steh_reden1'],frech:['steh_haar','steh_reden2','steh_reden1'],
-  rage:['steh_sauer'],hair:['steh_sauer'],joy:['steh_klatschen'],laugh:['steh_lachen']};
+  rage:['steh_sauer'],hair:['steh_sauer'],joy:['steh_klatschen'],laugh:['steh_lachen'],kuss:['steh_ruhig'],tanz:['steh_ruhig']};
 const gewicht={};let stimmung='',nummer=0,zeit=0;
 function bewege(mood,dt){
   const liste=WAHL[mood]||WAHL.idle;
@@ -49,6 +49,52 @@ function bewege(mood,dt){
   for(const n in aktionen){gewicht[n]=klemm((gewicht[n]??(n===name?1:0))+(n===name?1:-1)*dt/.6,0,1);summe+=gewicht[n]}
   for(const n in aktionen)aktionen[n].setEffectiveWeight(gewicht[n]/(summe||1));
   mischer.update(dt);
+}
+
+// ---------- Belohnungen: Luftkuss und Partytanz (berechnet, liegen über der ruhigen Haltung) ----------
+const stufe=(a,b,x)=>{const k=klemm((x-a)/(b-a),0,1);return k*k*(3-2*k)};
+const welt=v=>figur.localToWorld(v),lokal=o=>figur.worldToLocal(wp(o));
+// Arm oder Bein so beugen, dass das Ende am Ziel liegt. pol: Richtung, in die Ellbogen oder Knie zeigen
+function beuge(a,b,c,ziel,pol){
+  const A=lokal(a),l1=lokal(b).distanceTo(A),l2=lokal(c).distanceTo(lokal(b)),r=ziel.clone().sub(A);
+  const d=klemm(r.length(),.05,(l1+l2)*.998);r.normalize();
+  const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x)),p=pol.clone().addScaledVector(r,-pol.dot(r)).normalize();
+  const ende=A.clone().addScaledVector(r,d);
+  richte(a,b,welt(A.addScaledVector(r,x).addScaledVector(p,h)));richte(b,c,welt(ende));
+}
+const kuss={arm:0},tanz={k:0};
+function luftkuss(mood,t,dt){
+  const z=t%9,an=mood==='kuss'?stufe(.3,1,z)*(1-stufe(3,3.9,z)):0;
+  kuss.arm=mix(kuss.arm,an,klemm(dt*10,0,1));if(kuss.arm<.01)return;
+  const kopf=lokal(knochen.Head),hand=lokal(knochen.RHand),weg=stufe(1.7,2.3,z);
+  // Erst Fingerspitzen an die Lippen, dann öffnet sich der Arm nach vorn
+  const lippen=kopf.clone().add(V(-.06,-.055,.2)),vorn=kopf.clone().add(V(-.22,-.1,.42));
+  beuge(knochen.RUpperArm,knochen.RForearm,knochen.RHand,hand.lerp(lippen.lerp(vorn,weg),kuss.arm),V(-.6,-1,0));
+  const h=lokal(knochen.RHand),q=knochen.RHand.quaternion.clone();
+  richte(knochen.RHand,knochen.RFinger2,welt(h.add(V(mix(.6,.1,weg),mix(.75,.9,weg),mix(-.25,.5,weg)))));
+  knochen.RHand.quaternion.copy(q.slerp(knochen.RHand.quaternion,kuss.arm));knochen.RHand.updateWorldMatrix(false,true);
+}
+function partytanz(mood,t,dt){
+  tanz.k=mix(tanz.k,mood==='tanz'?1:0,klemm(dt*4,0,1));if(tanz.k<.01)return;
+  const k=tanz.k,schlag=t*2,p=schlag*Math.PI,seite=S(p/2),wippen=Math.abs(S(p)),b=knochen;
+  // Füße merken, Becken wippen lassen, Beine wieder auf die Füße stellen
+  const fuss=['L','R'].map(s=>({s,ort:lokal(b[s+'Foot']),q:wq(b[s+'Foot'])}));
+  const w=b.Pelvis,neu=welt(lokal(w).add(V(seite*.06*k,-(.02+.045*wippen)*k,0)));
+  w.position.copy(w.parent.worldToLocal(neu));w.updateWorldMatrix(false,true);
+  for(const f of fuss){
+    const hoch=Math.max(0,f.s==='L'?-seite:seite)*.05*k;
+    beuge(b[f.s+'Thigh'],b[f.s+'Calf'],b[f.s+'Foot'],f.ort.add(V(0,hoch,0)),V(0,0,1));setzeWelt(b[f.s+'Foot'],f.q);
+  }
+  dreh(b.Spine1,0,S(p/2)*.16*k,-seite*.05*k);dreh(b.Spine2,.03*wippen*k,S(p/2)*.12*k,-seite*.05*k);
+  dreh(b.Head,.06*wippen*k,0,seite*.1*k);
+  // Alle acht Schläge wechseln: Arme oben schwenken, dann Fäuste abwechselnd nach vorn
+  const oben=stufe(-.15,.15,S(p/8+.3));
+  for(const [s,v] of [['L',1],['R',-1]]){
+    const sch=lokal(b[s+'UpperArm']),hand=lokal(b[s+'Hand']);
+    const a=sch.clone().add(V(v*.14+seite*.14,.42+.04*wippen,.1)),pump=S(p/2+(v>0?0:Math.PI));
+    const c=sch.clone().add(V(v*.1,-.1+pump*.12,.26+pump*.06));
+    beuge(b[s+'UpperArm'],b[s+'Forearm'],b[s+'Hand'],hand.lerp(c.lerp(a,oben),k),V(v,-.5,-.1));
+  }
 }
 
 // ---------- Mimik ----------
@@ -68,11 +114,15 @@ function mimik(mood,t,spricht,r){
   if(mood==='cry'){Object.assign(m,{laecheln:0,traurig:.9,braue:.85,lid:.45,kuss:.25,by:-.5})}
   if(mood==='laugh'){Object.assign(m,{laecheln:1,lid:.45,squint:.8,mund:.35+Math.abs(S(t*13))*.2})}
   if(mood==='sulk'){Object.assign(m,{laecheln:0,traurig:.4,boese:.4,kuss:.45,lid:.3,bx:t%6>4?.9:-.4})}
-  if(spricht){m.mund=Math.max(m.mund*.4,Math.abs(S(t*13))*(.18+.2*Math.abs(S(t*4.7))));m.kuss*=.4}
+  if(mood==='tanz')Object.assign(m,{laecheln:.95,braue:.4,squint:.4,mund:.2});
+  if(mood==='kuss'){Object.assign(m,{laecheln:.7,braue:.25,squint:.25});if(t%9>2.7&&t%9<3.4)m.zwinker=1}
+  const kuesst=mood==='kuss'&&t%9>.9&&t%9<2.2;
+  if(kuesst)Object.assign(m,{laecheln:.1,kuss:1,lid:.3});
+  else if(spricht){m.mund=Math.max(m.mund*.4,Math.abs(S(t*13))*(.18+.2*Math.abs(S(t*4.7))));m.kuss*=.4}
   const blinzeln=t%3.9<.12?1:0,w=(n,tempo=1)=>weich(n,m[n],r*tempo);
   const lae=w('laecheln'),sch=w('schief'),tr=w('traurig'),bo=w('boese'),br=w('braue'),ei=w('einseitig'),sq=w('squint'),wt=w('weit');
   const lid=w('lid'),zw=w('zwinker',2.5),mu=w('mund',3),ku=w('kuss'),bx=w('bx'),by=w('by'),o=Math.max(0,by),u=Math.max(0,-by),l=Math.max(0,bx),re=Math.max(0,-bx);
-  const vo=S(t*7.3),gew=[Math.max(0,vo),Math.max(0,-vo)],sp=spricht?1:0;
+  const vo=S(t*7.3),gew=[Math.max(0,vo),Math.max(0,-vo)],sp=spricht&&!kuesst?1:0;
   const f={BrowDownLeft:bo,BrowDownRight:bo,BrowInnerUp:br,BrowOuterUpLeft:br*.6,BrowOuterUpRight:br*.6+ei*.8,
     EyeBlinkLeft:Math.max(blinzeln,lid,zw),EyeBlinkRight:Math.max(blinzeln,lid),EyeSquintLeft:sq,EyeSquintRight:sq,EyeWideLeft:wt,EyeWideRight:wt,
     MouthSmileLeft:lae*1.35+Math.max(0,sch)+zw*.25,MouthSmileRight:lae*1.35+Math.max(0,-sch),MouthDimpleLeft:lae*.4,MouthDimpleRight:lae*.4,MouthUpperUpLeft:Math.max(0,lae-.5)*.6,MouthUpperUpRight:Math.max(0,lae-.5)*.6,NoseSneerLeft:bo*.6,NoseSneerRight:bo*.6,MouthFrownLeft:tr,MouthFrownRight:tr,
@@ -85,15 +135,18 @@ function mimik(mood,t,spricht,r){
   }
 }
 
+// Knochen, die nach den aufgenommenen Bewegungen noch verändert werden
+const BEWEGT=['Pelvis','Spine1','Spine2','Neck','Head',...['L','R'].flatMap(s=>['UpperArm','Forearm','Hand','Thigh','Calf','Foot'].map(n=>s+n))];
 const kamera=V(0,0,0),gemerkt=[];
 let zuvor=0,kopfHoehe=2.2,kopfX=0,blickY=0,blickX=0;
 function update(ms,mood,t,spricht,cam){
   const dt=klemm((ms-zuvor)/1000,0,.05),r=dt*7;zuvor=ms;
   if(!da)return;
-  for(const[b,q]of gemerkt)b.quaternion.copy(q);
+  for(const[b,q,o]of gemerkt){b.quaternion.copy(q);b.position.copy(o)}
   bewege(mood,dt);
-  gemerkt.length=0;for(const b of[knochen.Neck,knochen.Head])gemerkt.push([b,b.quaternion.clone()]);
+  gemerkt.length=0;for(const b of BEWEGT.map(n=>knochen[n]))gemerkt.push([b,b.quaternion.clone(),b.position.clone()]);
   wurzel.updateWorldMatrix(true,true);
+  partytanz(mood,t,dt);luftkuss(mood,t,dt);
   // Blick zum Spieler
   kamera.copy(cam||V(0,3,6));figur.worldToLocal(kamera);
   const kopfJetzt=figur.worldToLocal(wp(knochen.Head)),quer=figur.worldToLocal(wp(knochen.LUpperArm)).sub(figur.worldToLocal(wp(knochen.RUpperArm)));

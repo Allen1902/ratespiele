@@ -2,10 +2,21 @@
 
 Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
+## Anwendung "Spieleabend"
+- Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
+- Live: https://allen1902.github.io/ratespiele/?v=14 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
+- Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
+- Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
+- Gruppe ergibt sich aus den Angaben: Frauenrunde, Männerrunde, gemischte Gruppe
+- Moderatorin oder Moderator erscheinen erst im Spiel, Spiele gehen auch ohne sie
+
+## Spiel "Ich hab noch nie" (nochnie.js, Sätze in nochnie_saetze.js)
+- Ohne Moderatorin, ab 2 Personen. Alle antworten geheim, wer Ja sagt, trinkt. "Noch nie" und "Sag ich nicht" werden nie angezeigt
+- Manche Sätze gelten nur für Frauen oder nur für Männer
+
 ## Spiel "Wer bin ich?"
-- Live: https://allen1902.github.io/ratespiele/?v=13 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
-- Ohne AR, ohne Unity. Bis zu 4 Handys, Verbindung über MQTT (netz.js), Antworten per Spracheingabe
-- Start: Name, dann "alleine spielen" oder "Freunde einladen" (QR-Code)
+- Trinkregeln: falsch 1 Schluck, richtig verteilt 3 bis 1 Schlucke je nach Hinweis, weiß es keiner, trinken alle
+- Belohnung (BELOHNUNGEN in spiel.js): Treffer Luftkuss mit Zwinkern, Sieg Partytanz, angezogen. Bisher nur Moderatorin, die anderen jubeln
 - Ablauf: freundliche Begrüßung, dann frech; Hinweis ankündigen, Hinweis allein, kurze Pause, dann Spruch
 - Universalmarker "Alldingo Gaming" (marker.png) liegt für spätere Spiele bereit
 
@@ -19,10 +30,11 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 2. Keine komplette Nacktheit: Intimbereich immer bedeckt, die komplette Brust nie zu sehen, tiefer Ausschnitt erlaubt
 3. Keine echten Personen
 4. Keine Herablassung, keine sexuellen Handlungen; erotische, verführerische Sprüche mit etwas Humor gewünscht
-- Ton "nett" bleibt als harmlose Variante, falls Kinder mitspielen
+- Kein Ausziehen und keine erotischen Tänze als Belohnung
 
 ## Offen
-- Neue Idee des Nutzers nach Prüfung der letzten Version (noch nicht genannt)
+- Weitere Spiele vorgeschlagen: Wer würde eher?, Wahrheit oder Schluck
+- Spieleabend auf echten Handys prüfen
 - Moderatorin ist für männliche Teilnehmer gedacht; attraktiver männlicher Moderator folgt (Vorschaubilder der Modelle: Download erst nach Zustimmung)
 - Name der Moderatorin (stellt sich noch als "Frau Doktor Spitz" vor)
 - Spruchliste mit 18 Vorschlägen (unten) noch nicht abgestimmt und nicht vertont
@@ -51,4 +63,4 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 18. Keiner? Dann bleibt mein Geheimnis heute bei mir.
 
 ## Werkzeuge (Ordner werkzeuge/)
-Hilfsskripte zum Vertonen (gen*.py, sherpa-onnx 1.12.40, Piper), Modell bauen (bauen.py mit kleid.py), Testen (e2e*.py, fig2.py, broker.js). Sie enthalten Pfade unter /home/claude. Modell- und Bewegungsdateien kommen aus github.com/microsoft/Microsoft-Rocketbox.
+Hilfsskripte zum Vertonen (gen*.py, sherpa-onnx 1.12.40, Piper), Modell bauen (bauen.py mit kleid.py), Testen (abend.js mit abend_broker.js für den Spieleabend; e2e*.py, fig2.py, broker.js gelten für die alte Oberfläche). Sie enthalten Pfade unter /home/claude. Modell- und Bewegungsdateien kommen aus github.com/microsoft/Microsoft-Rocketbox.

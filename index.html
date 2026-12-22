@@ -3,42 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ratefiguren: Wer bin ich?</title>
-<link rel="stylesheet" href="stil.css?v=8">
+<title>Spieleabend</title>
+<link rel="stylesheet" href="stil.css?v=14">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
 <body>
 <main>
-<section id="s-start">
-  <h1>Wer bin ich?</h1>
+<section id="s-alter">
+  <h1>Spieleabend</h1>
+  <p>Diese Spiele sind für Erwachsene. Es geht um Humor, Erotik und Trinken.</p>
+  <p>Niemand muss trinken oder eine Frage beantworten.</p>
+  <button id="ab18" class="voll">Ich bin mindestens 18</button>
+</section>
+
+<section id="s-start" hidden>
+  <h1>Spieleabend</h1>
   <input id="name" placeholder="Dein Name" maxlength="14" aria-label="Dein Name">
+  <div id="angaben"></div>
   <div id="wahl">
-    <button id="allein" class="voll">Alleine spielen</button>
-    <button id="host" class="voll">Freunde einladen</button>
+    <h2>Spiel wählen</h2>
+    <div id="spiele"></div>
   </div>
-  <button id="join" class="voll" hidden>Start</button>
+  <button id="join" class="voll" hidden>Mitspielen</button>
   <p id="info" role="status"></p>
 </section>
 
 <section id="s-lobby" hidden>
   <h1 id="titel"></h1>
+  <p id="beschreibung"></p>
+  <button id="host" class="voll">Freunde einladen</button>
   <div id="hostbox" hidden>
     <div id="qr"></div>
     <p><a id="link"></a></p>
-    <ul id="liste"></ul>
   </div>
-  <label>Figur<select id="figur"><option value="prof">Professor</option><option value="lehr">Moderatorin</option><option value="gob">Goblin</option></select></label>
+  <p id="lobbyinfo" role="status"></p>
+  <p id="gruppe"></p>
+  <ul id="liste"></ul>
+  <label>Figur<select id="figur"><option value="lehr">Moderatorin</option><option value="prof">Professor</option><option value="gob">Goblin</option></select></label>
   <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
-  <label>Ton der Sprüche<select id="ton"><option value="frech">Frech</option><option value="nett">Nett</option></select></label>
   <button id="los" class="voll">Starten</button>
+  <button id="zurueck" class="voll">Anderes Spiel wählen</button>
+</section>
+
+<section id="s-warten" hidden>
+  <h1>Du bist dabei</h1>
+  <p id="wartetext" role="status"></p>
+  <ul id="warteliste"></ul>
+</section>
+
+<section id="s-nie" hidden>
+  <div class="kopf"><span id="nierunde"></span><span id="niestand"></span></div>
+  <p id="niefuer"></p>
+  <p id="niesatz" aria-live="polite"></p>
+  <div id="nieknoepfe">
+    <button id="nieja" class="voll">Doch, hab ich</button>
+    <button id="nienein" class="voll">Noch nie</button>
+    <button id="nieweiss" class="voll">Sag ich nicht</button>
+  </div>
+  <div id="nieergebnis" aria-live="polite"><p id="nietrinkt"></p><p id="niespruch"></p></div>
+  <button id="nieaufloesen" class="voll" hidden>Jetzt auflösen</button>
+  <button id="nieweiter" class="voll" hidden>Weiter</button>
+  <ul id="niepunkte"></ul>
 </section>
 
 <section id="s-spiel" hidden>
   <div class="kopf"><span id="runde"></span><span id="wert"></span></div>
   <div id="stage"></div>
   <p id="meldung" role="status"></p>
+  <p id="trinkt" aria-live="polite" hidden></p>
   <div id="bubble" aria-live="polite"></div>
   <button id="buzz" class="voll" disabled>BUZZER</button>
   <form id="antwort" hidden>
@@ -47,11 +81,15 @@
   </form>
   <button id="gilt" class="voll" hidden></button>
   <ol id="hinweise"></ol>
-  <button id="neu" class="voll" hidden>Neues Spiel</button>
   <ul id="punkte"></ul>
   <button id="stumm" aria-pressed="false">Ton auf diesem Handy</button>
 </section>
+
+<div id="hostleiste" hidden>
+  <button id="neu" class="voll" hidden>Nochmal spielen</button>
+  <button id="ende" class="voll">Zur Spieleliste</button>
+</div>
 </main>
-<script type="module" src="spiel.js?v=13"></script>
+<script type="module" src="spiel.js?v=14"></script>
 </body>
 </html>

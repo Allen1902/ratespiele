@@ -1,15 +1,18 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=13';
-import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=9';
+import {createFiguren} from './figuren.js?v=14';
+import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=14';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
-import {gastgeberNetz,spielerNetz} from './netz.js';
+import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
+import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=14';
+import {starteNochNie} from './nochnie.js?v=14';
 
 const $=id=>document.getElementById(id);
-const zeige=id=>['s-start','s-lobby','s-spiel'].forEach(s=>$(s).hidden=s!==id);
+const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&(id==='s-spiel'||id==='s-nie'))};
+const MAX_SPIELER=8;
 const raum=new URLSearchParams(location.search).get('raum');
 const STIMME={prof:'karlsson',lehr:'kerstin',gob:'quietsch'};
-let istHost=false,netz,ich='host',spieler=[],conns={},punktestand={},zustand=null;
+let istHost=false,netz,gewaehlt=SPIELE[0],ich='host',spieler=[],conns={},punktestand={},zustand=null;
 
 // ---------- Ton (nur dort, wo er eingeschaltet ist) ----------
 let ctx,quellen=[],auftrag=0,tonAn=false;const clips={};
@@ -62,15 +65,17 @@ function starteAnsicht(){
 let letzteSzene=-1,ansicht=false;
 function oeffneAnsicht(){
   if(ansicht)return;ansicht=true;
-  navigator.wakeLock?.request('screen').catch(()=>{});
   try{starteAnsicht();figurJetzt='prof'}
   catch(e){console.error(e);$('meldung').textContent='Die Figur kann auf diesem Gerät nicht angezeigt werden. Das Spiel läuft trotzdem.'}
 }
 function darstellen(z){
-  if(z.phase==='zurueck'){zustand=null;wartebild();return}
   zustand=z;
-  if(z.phase==='lobby'){liste(z.spieler);if(!istHost)$('punkte').replaceChildren(...z.spieler.map(p=>li(p.name,'dabei')));return}
-  zeige('s-spiel');
+  if(z.phase==='lobby'){if(istHost)lobbyAnzeige();else wartebild();return}
+  wachBleiben();
+  $('neu').hidden=z.phase!=='ende';
+  if(z.spiel==='nie'){darstellenNie(z);return}
+  zeige('s-spiel');oeffneAnsicht();
+  $('trinkt').hidden=!z.trinkt;$('trinkt').textContent=z.trinkt||'';
   $('runde').textContent=z.phase==='ende'?'Spielende':`Runde ${z.runde} von ${z.von}`;
   $('wert').textContent=z.wert?`Für ${z.wert} ${z.wert===1?'Punkt':'Punkte'}`:'';
   $('hinweise').replaceChildren(...(z.hinweise||[]).map(h=>li(h)));
@@ -87,34 +92,85 @@ function darstellen(z){
   $('antwort').hidden=!dran;
   $('gilt').hidden=!(istHost&&z.falsch);
   if(z.falsch)$('gilt').textContent=`Gilt doch: ${z.falsch.name} sagte „${z.falsch.gesagt}“`;
-  $('neu').hidden=!(istHost&&z.phase==='ende');
 }
 function li(a,b=''){const e=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;e.append(x,y);return e}
-function liste(s){$('liste').replaceChildren(...s.map(p=>li(p.name,'dabei')))}
+function lobbyAnzeige(){
+  $('liste').replaceChildren(...spieler.map(p=>li(p.name,'dabei')));
+  $('gruppe').textContent=spieler.length>1?GRUPPEN[gruppe(spieler)]:'';
+  const fehlen=gewaehlt.min-spieler.length;
+  $('los').disabled=fehlen>0;
+  $('los').textContent=fehlen>0?`Es ${fehlen===1?'fehlt':'fehlen'} noch ${fehlen} ${fehlen===1?'Person':'Personen'}`:'Starten';
+}
 function wartebild(){
-  stille();zeige('s-spiel');$('runde').textContent='';$('wert').textContent='';$('hinweise').replaceChildren();
-  $('bubble').textContent='Du bist dabei. Warte, bis der Gastgeber startet.';$('buzz').disabled=true;$('buzz').textContent='BUZZER';$('antwort').hidden=true;
+  stille();zeige('s-warten');
+  const spiel=SPIELE.find(s=>s.id===zustand?.wahl);
+  $('wartetext').textContent=spiel?`Gleich startet: ${spiel.name}`:'Der Gastgeber wählt ein Spiel aus.';
+  $('warteliste').replaceChildren(...(zustand?.spieler||[]).map(p=>li(p.name,'dabei')));
+}
+let wach=false;
+function wachBleiben(){if(wach)return;wach=true;navigator.wakeLock?.request('screen').catch(()=>{wach=false})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wach){wach=false;wachBleiben()}});
+
+// ---------- Anzeige "Ich hab noch nie" ----------
+const FUER={w:'Diese Runde ist nur für die Frauen',m:'Diese Runde ist nur für die Männer'};
+let meineAntwort=null,meineRunde=0;
+function darstellenNie(z){
+  zeige('s-nie');
+  if(z.runde!==meineRunde||z.phase!=='frage'){meineRunde=z.runde;meineAntwort=null}
+  const frage=z.phase==='frage',ende=z.phase==='ende',dran=frage&&z.dran.includes(ich),fertig=z.fertig.includes(ich);
+  $('nierunde').textContent=ende?'Spielende':`Runde ${z.runde} von ${z.von}`;
+  $('niestand').textContent=frage?`${z.fertig.length} von ${z.dran.length} haben geantwortet`:'';
+  $('niefuer').textContent=ende?'':FUER[z.fuer?.geschlecht]||'';
+  $('niesatz').textContent=ende?z.spruch:`Ich hab noch nie ${z.satz}`;
+  $('nieknoepfe').hidden=!dran;
+  ['nieja','nienein','nieweiss'].forEach(k=>{$(k).disabled=fertig||!!meineAntwort;$(k).setAttribute('aria-pressed',meineAntwort===k)});
+  $('nieergebnis').hidden=z.phase!=='aufloesung';
+  const wer=z.ja.join(', ');
+  $('nietrinkt').textContent=!wer?'Niemand gibt es zu.':`${wer} ${z.ja.length>1?'trinken':'trinkt'} einen Schluck.`;
+  $('niespruch').textContent=ende?'':z.spruch;
+  $('nieaufloesen').hidden=!(istHost&&frage);
+  $('nieweiter').hidden=!(istHost&&z.phase==='aufloesung');
+  $('niepunkte').hidden=!ende;
+  $('niepunkte').replaceChildren(...[...z.spieler].sort((a,b)=>b.punkte-a.punkte).map(p=>li(p.name,p.punkte)));
 }
 
 // ---------- Spielleitung (nur Gastgeber) ----------
-let G,uhren=[],lauf=0;
+let G={z:{phase:'lobby',szene:0,wahl:null}},uhren=[],lauf=0;
 const nach=(sek,f)=>uhren.push(setTimeout(f,sek*1000));
 const halt=()=>{lauf++;uhren.forEach(clearTimeout);uhren=[]};
 // f erst ausführen, wenn die Figur ausgesprochen hat, plus Pause
 function dann(pause,f){const meins=lauf;G.spricht.then(sek=>{if(meins===lauf)nach(sek+pause,f)})}
 const zufall=a=>a[Math.random()*a.length|0];
-const spruch=m=>{const f=G.figur;return zufall((G.ton==='frech'&&f!=='prof'?EXTRA[f]:L[G.ton])[m])};
+const spruch=m=>{const f=G.figur;return zufall((EXTRA[f]||L)[m])};
 const S=(m,t)=>['s',`${m}|${t}`];
-function sende(){const z={...G.z,spieler:spieler.map(({id,name,punkte,bereit})=>({id,name,punkte,bereit}))};Object.values(conns).forEach(c=>c.open&&c.send(z));darstellen(z)}
+function sende(){const z={...G.z,spieler:spieler.map(({id,name,punkte})=>({id,name,punkte}))};Object.values(conns).forEach(c=>c.send(z));darstellen(z)}
 function szene(mood,teile,extra={},vorweg=''){
-  G.z={...G.z,...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
+  G.z={...G.z,trinkt:'',...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
 }
-const lobby=()=>{if(!G||G.z.phase==='lobby'){G={z:{phase:'lobby',szene:0}};sende()}else sende()};
+// Zurück in die Lobby. wahl: ID des gewählten Spiels oder null, solange der Gastgeber in der Liste ist
+function lobby(wahl){
+  halt();stille();G={z:{phase:'lobby',szene:G.z.szene,wahl}};spieler.forEach(p=>p.punkte=0);sende();
+}
 function spielStart(){
+  halt();stille();punktestand={};spieler.forEach(p=>p.punkte=0);
+  if(gewaehlt.id==='nie')nieStart();else werStart();
+}
+function nieStart(){
+  G={z:{phase:'pause',szene:G.z.szene,spiel:'nie'}};
+  G.nie=starteNochNie({spieler:()=>spieler,von:+$('runden').value,gruppe:()=>gruppe(spieler),
+    zeige:z=>{G.z={...G.z,...z};sende()}});
+}
+// Belohnung bei Treffer und Sieg. Weitere Arten hier ergänzen und in BELOHNUNG auswählen.
+// mood: Bewegung der Figur, sprueche: Gruppe in sprueche.js
+const BELOHNUNGEN={jubel:{mood:'joy',sprueche:'joy'},kuss:{mood:'kuss',sprueche:'joy'},tanz:{mood:'tanz',sprueche:'joy'}};
+const BELOHNUNG={treffer:'kuss',sieg:'tanz'};
+function belohnen(anlass,extra,vorweg){const b=BELOHNUNGEN[BELOHNUNG[anlass]];szene(b.mood,[S(b.sprueche,spruch(b.sprueche))],extra,vorweg)}
+// ---------- Trinkregeln "Wer bin ich?" ----------
+const schlucke=n=>`${n} ${n===1?'Schluck':'Schlucke'}`;
+function werStart(){
   const figur=$('figur').value;
-  G={figur,ton:$('ton').value,von:+$('runden').value,runde:0,offen:PERSONEN.map((_,i)=>i).sort(()=>Math.random()-.5),z:{szene:G.z.szene,figur,gesperrt:[],von:+$('runden').value}};
-  spieler.forEach(p=>p.punkte=0);
-  const [hallo,los]=GRUSS[spieler.length>1?'v':'e'][G.ton];
+  G={figur,von:+$('runden').value,runde:0,offen:PERSONEN.map((_,i)=>i).sort(()=>Math.random()-.5),z:{szene:G.z.szene,spiel:'wer',figur,gesperrt:[],von:+$('runden').value}};
+  const [hallo,los]=GRUSS[spieler.length>1?'v':'e'];
   szene('hallo',[S('sag',hallo),S('hint',INTRO[figur]),[...S('sag',los),.6]],{phase:'pause',runde:0,hinweise:[],buzzer:null,falsch:null,wert:0,pid:null});
   dann(1.5,naechsteRunde);
 }
@@ -123,7 +179,7 @@ function naechsteRunde(){
   if(G.runde>=G.von||!G.offen.length){
     const best=Math.max(...spieler.map(p=>p.punkte));
     const sieger=spieler.filter(p=>p.punkte===best).map(p=>p.name).join(' und ');
-    szene('joy',[S('joy',spruch('joy'))],{phase:'ende',hinweise:[],buzzer:null,falsch:null,wert:0,pid:null},`Gewonnen: ${sieger}. `);return;
+    belohnen('sieg',{phase:'ende',hinweise:[],buzzer:null,falsch:null,wert:0,pid:null},`Gewonnen: ${sieger}. `);return;
   }
   G.runde++;G.pid=G.offen.pop();G.idx=-1;G.z.runde=G.runde;hinweis();
 }
@@ -134,7 +190,7 @@ function hinweis(){
   szene('hint',[S('sag',ANSAGE[G.idx]),['h',p[3][G.idx],.8]],{hinweise:p[3].slice(0,G.idx+1),phase:'hinweis',pid:G.pid,buzzer:null,falsch:null,gesperrt:[],wert:5-G.idx});
   dann(3.5,()=>{
     if(letzter)szene('hair',[S('hair',spruch('hair'))]);
-    else szene(G.ton==='frech'?'frech':'idle',[S('nach',zufall(NACH[G.ton==='frech'?G.figur:'nett']))]);
+    else szene('frech',[S('nach',zufall(NACH[G.figur]))]);
     warten();
   });
 }
@@ -150,7 +206,7 @@ function warten(){
 }
 function aufloesen(){
   halt();
-  szene('sulk',[S('sulk',spruch('sulk')),['h',`Es war ${PERSONEN[G.pid][0]}.`,.8]],{phase:'pause',buzzer:null,falsch:null,wert:0});
+  szene('sulk',[S('sulk',spruch('sulk')),['h',`Es war ${PERSONEN[G.pid][0]}.`,.8]],{phase:'pause',trinkt:spieler.length>1?'Keiner wusste es. Alle trinken 1 Schluck.':'Nicht gewusst. Du trinkst 1 Schluck.',buzzer:null,falsch:null,wert:0});
   dann(3,naechsteRunde);
 }
 function buzz(id){
@@ -161,24 +217,27 @@ function buzz(id){
 }
 function richtig(id,punkte){
   halt();const p=spieler.find(s=>s.id===id);p.punkte+=punkte;
-  szene('joy',[S('joy',spruch('joy'))],{phase:'pause',buzzer:null,falsch:null,wert:0},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
-  dann(3,naechsteRunde);
+  // Früher Treffer: mehr Schlucke zum Verteilen (3, 3, 2, 2, 1)
+  const n=Math.ceil((punkte+1)/2),verteilt=spieler.length>1;
+  belohnen('treffer',{phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:verteilt?`${p.name} verteilt ${schlucke(n)}.`:''},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
+  dann(verteilt?7:3,naechsteRunde);
 }
 function pruefe(id,antworten){
   if(G.z.phase!=='antwort'||G.z.buzzer!==id)return;
   const liste=[].concat(antworten).filter(Boolean).map(a=>String(a).slice(0,80));
   if(liste.some(a=>passt(a,PERSONEN[G.pid])))return richtig(id,5-G.idx);
   halt();const n=spieler.find(p=>p.id===id).name,m=Math.random()<.5?'cry':'laugh';
-  szene(m,[S(m,spruch(m))],{phase:'pause',buzzer:null,gesperrt:[...G.z.gesperrt,id],falsch:liste.length?{id,name:n,gesagt:liste[0],punkte:5-G.idx}:null},n+'! ');
+  szene(m,[S(m,spruch(m))],{phase:'pause',buzzer:null,trinkt:`${n} trinkt 1 Schluck.`,gesperrt:[...G.z.gesperrt,id],falsch:liste.length?{id,name:n,gesagt:liste[0],punkte:5-G.idx}:null},n+'! ');
   dann(2,()=>{
     if(spieler.every(p=>G.z.gesperrt.includes(p.id))){G.idx<4?hinweis():aufloesen();return}
     G.z.phase='hinweis';G.z.falsch=null;sende();warten();
   });
 }
 function befehl(id,m){
-  if(m.art==='bereit'){const p=spieler.find(s=>s.id===id);if(p){p.bereit=true;sende()}}
-  if(m.art==='buzz'&&G.z.phase!=='lobby')buzz(id);
-  if(m.art==='antwort'&&G.z.phase!=='lobby')pruefe(id,m.liste);
+  if(G.z.phase==='lobby')return;
+  if(G.z.spiel==='nie'){if(m.art==='nie')G.nie.antwort(id,m.ja);return}
+  if(m.art==='buzz')buzz(id);
+  if(m.art==='antwort')pruefe(id,m.liste);
 }
 const an=m=>istHost?befehl('host',m):netz?.send(m);
 
@@ -188,6 +247,7 @@ function entferne(id){
   if(!conns[id])return;
   punktestand[id]=spieler.find(p=>p.id===id)?.punkte||0;
   delete conns[id];spieler=spieler.filter(p=>p.id!==id);
+  if(G.z.spiel==='nie')G.nie.weg(id);
   if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();G.spricht=Promise.resolve(0);warten()}
   sende();
 }
@@ -196,27 +256,31 @@ function vonSpieler(id,m){
   if(m.art!=='neu'){if(conns[id])befehl(id,m);return}
   if(!conns[id]){
     const bekannt=id in punktestand;
-    if(spieler.length>=4||(G.z.phase!=='lobby'&&!bekannt)){netz.send(id,{phase:'voll'});return}
-    conns[id]={open:true,send:d=>netz.send(id,d)};
-    spieler.push({id,name:String(m.name||'').slice(0,14)||'Spieler '+(spieler.length+1),punkte:punktestand[id]||0});
+    if(spieler.length>=MAX_SPIELER||(G.z.phase!=='lobby'&&!bekannt)){netz.send(id,{phase:'voll'});return}
+    conns[id]={send:d=>netz.send(id,d)};
+    spieler.push({id,name:String(m.name||'').slice(0,14)||'Spieler '+(spieler.length+1),punkte:punktestand[id]||0,angaben:pruefeAngaben(m.angaben)});
   }
   netz.send(id,{du:id});sende();
 }
-function einstellungen(mitFreunden){
-  istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);
-  spieler=[{id:'host',name:name_()||(mitFreunden?'Gastgeber':'Du'),punkte:0}];
-  $('titel').textContent=mitFreunden?'Freunde einladen':'Alleine spielen';
-  $('hostbox').hidden=!mitFreunden;zeige('s-lobby');lobby();
+// Gastgeber hat in der Liste ein Spiel angetippt
+function spielWaehlen(spiel){
+  gewaehlt=spiel;istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);tonStart();
+  const selbst={name:name_()||'Gastgeber',angaben:angaben_()},host=spieler.find(p=>p.id==='host');
+  if(host)Object.assign(host,selbst);else spieler.unshift({id:'host',punkte:0,...selbst});
+  $('titel').textContent=spiel.name;$('beschreibung').textContent=spiel.text;
+  ['figur','runden'].forEach(f=>$(f).parentElement.hidden=!spiel.felder.includes(f));
+  if(spiel.id==='wer')modellLaden();
+  zeige('s-lobby');lobby(spiel.id);
 }
 async function eroeffnen(){
-  const code=Math.random().toString(36).slice(2,10);
-  $('info').textContent='Verbinde mit dem Server ...';$('host').disabled=$('allein').disabled=true;
-  try{netz=await gastgeberNetz(code,vonSpieler)}
-  catch(e){$('info').textContent='Kein Server erreichbar. Bitte Internet prüfen.';$('host').disabled=$('allein').disabled=false;return}
-  $('info').textContent='';
-  const url=`${location.origin}${location.pathname}?raum=${code}&s=${netz.server}`;
+  const code=Math.random().toString(36).slice(2,10),schluessel=neuerSchluessel();
+  $('lobbyinfo').textContent='Verbinde mit dem Server ...';$('host').disabled=true;
+  try{netz=await gastgeberNetz(code,schluessel,vonSpieler)}
+  catch(e){$('lobbyinfo').textContent='Kein Server erreichbar. Bitte Internet prüfen.';$('host').disabled=false;return}
+  $('lobbyinfo').textContent=`Bis zu ${MAX_SPIELER} Personen. Der Code gilt für den ganzen Abend.`;
+  const url=`${location.origin}${location.pathname}?raum=${code}&s=${netz.server}#${schluessel}`;
   const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
-  $('link').textContent=url;$('link').href=url;einstellungen(true);
+  $('link').textContent=url;$('link').href=url;$('host').hidden=true;$('hostbox').hidden=false;
 }
 async function beitreten(){
   $('info').textContent='Verbinde mit dem Server ...';
@@ -226,35 +290,50 @@ async function beitreten(){
   let drin=false,versuche=0;
   const fehler=t=>{zeige('s-start');$('info').textContent=t;$('join').disabled=false};
   try{
-    netz=await spielerNetz(raum,id,Number(new URLSearchParams(location.search).get('s'))||0,m=>{
-      if(m.du){ich=m.du;if(!drin){drin=true;$('info').textContent='';wartebild();oeffneAnsicht()}return}
+    netz=await spielerNetz(raum,location.hash.slice(1),id,Number(new URLSearchParams(location.search).get('s'))||0,m=>{
+      if(m.du){ich=m.du;if(!drin){drin=true;$('info').textContent='';wartebild()}return}
       if(m.phase==='voll'){drin=true;fehler('Das Spiel ist voll oder läuft schon.');return}
       darstellen(m);
-    },()=>netz?.send({art:'neu',name:name_()}));
+    },()=>netz?.send({art:'neu',name:name_(),angaben:angaben_()}));
   }catch(e){fehler('Kein Server erreichbar. Bitte Internet prüfen und nochmal tippen.');return}
   $('info').textContent='Suche den Gastgeber ...';
   const melden=()=>{
     if(drin)return;
     if(++versuche>5){netz.ende();fehler('Der Gastgeber antwortet nicht. Ist sein Spiel noch geöffnet?');return}
-    netz.send({art:'neu',name:name_()});setTimeout(melden,2500);
+    netz.send({art:'neu',name:name_(),angaben:angaben_()});setTimeout(melden,2500);
   };
   melden();
 }
 
 // ---------- Bedienung ----------
+const angaben_=()=>Object.fromEntries(ANGABEN.map(({id})=>[id,document.querySelector(`input[name=${id}]:checked`)?.value||'']));
+$('angaben').replaceChildren(...ANGABEN.map(({id,name,werte})=>{
+  const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=name;f.append(l);
+  werte.forEach(([wert,text])=>{const x=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=id;i.value=wert;x.append(i,text);f.append(x)});
+  return f;
+}));
+$('spiele').replaceChildren(...SPIELE.map(s=>{
+  const b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span');
+  b.className='voll spiel';b.dataset.spiel=s.id;n.textContent=s.name;t.textContent=s.text;b.append(n,t);b.onclick=()=>spielWaehlen(s);return b;
+}));
 if(raum){$('join').hidden=false;$('wahl').hidden=true}
-$('allein').onclick=()=>{tonStart();einstellungen(false)};
-$('host').onclick=()=>{tonStart();eroeffnen()};
-$('join').onclick=()=>{$('join').disabled=true;tonStart();beitreten()};
-$('los').onclick=async()=>{
-  $('los').disabled=true;tonStart();zeige('s-spiel');
-  $('bubble').textContent='Gleich geht es los.';$('buzz').disabled=true;
-  oeffneAnsicht();$('los').disabled=false;spielStart();
-};
-$('neu').onclick=()=>{halt();stille();G={z:{phase:'lobby',szene:G.z.szene}};zeige('s-lobby');spieler.forEach(p=>p.punkte=0);Object.values(conns).forEach(c=>c.send({phase:'zurueck'}));sende()};
+let alt=false;try{alt=localStorage.getItem('ab18')==='ja'}catch(e){}
+if(alt)zeige('s-start');
+$('ab18').onclick=()=>{try{localStorage.setItem('ab18','ja')}catch(e){}zeige('s-start')};
+$('host').onclick=eroeffnen;
+$('join').onclick=()=>{$('join').disabled=true;tonStart();modellLaden();beitreten()};
+$('los').onclick=()=>{tonStart();spielStart()};
+$('neu').onclick=()=>{tonStart();spielStart()};
+const zurListe=()=>{lobby(null);zeige('s-start')};
+$('zurueck').onclick=zurListe;$('ende').onclick=zurListe;
+const nieAntwort=(knopf,ja)=>$(knopf).onclick=()=>{meineAntwort=knopf;darstellen(zustand);an({art:'nie',ja})};
+nieAntwort('nieja',true);nieAntwort('nienein',false);nieAntwort('nieweiss',null);
+$('nieaufloesen').onclick=()=>G.nie.aufloesen();
+$('nieweiter').onclick=()=>G.nie.weiter();
 $('buzz').onclick=()=>an({art:'buzz'});
 // Modell der Moderatorin schon beim Auswählen laden
-$('figur').onchange=()=>{if($('figur').value==='lehr')fetch('modelle/lehrerin.glb?v=4').catch(()=>{})};
+function modellLaden(){if($('figur').value==='lehr')fetch('modelle/lehrerin.glb?v=4').catch(()=>{})}
+$('figur').onchange=modellLaden;
 $('antwort').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t)an({art:'antwort',liste:[t]})};
 $('gilt').onclick=()=>{const f=G.z.falsch;if(f){G.z.gesperrt=[];richtig(f.id,f.punkte)}};
 $('mikro').onclick=()=>{

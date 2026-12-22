@@ -1,0 +1,45 @@
+// Ablauftest mit drei Handys. Vorher in /tmp/t: npm i three@0.160.0 mqtt@5.10.1 qrcode-generator@1.4.4 aedes@0.51 websocket-stream,
+// abend_broker.js dort starten und die Seite auf Port 8080 bereitstellen.
+const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const assert=require('assert');
+(async()=>{
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const fehler=[];
+ async function handy(url){const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
+  await c.addInitScript(()=>{window.TEST_SERVER=['ws://localhost:8899'];
+   // 3D ist fuer die Ablauftests nicht noetig, nur einzelne Bilder zeichnen
+   const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1500)});
+  await c.route('https://cdn.jsdelivr.net/npm/**',r=>r.fulfill({path:N+r.request().url().split('/npm/')[1].replace(/@[\d.]+/,''),contentType:'text/javascript'}));
+  p.on('pageerror',e=>fehler.push(e.message));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&fehler.push(m.text()));
+  await p.goto(url);return p}
+ const shot=(p,n)=>p.screenshot({path:`/tmp/t/${n}.png`});
+ const h=await handy('http://localhost:8080/');await shot(h,'0');
+ await h.click('#ab18');await h.fill('#name','Anton');await h.check('input[value=m]');await shot(h,'1');
+ await h.click('[data-spiel=nie]');assert(await h.isDisabled('#los'));assert(!(await h.locator('select:visible').count()>1));
+ await h.click('#host');await h.waitForSelector('#hostbox:not([hidden])');const url=await h.textContent('#link');console.log(url.length);
+ const g=[];for(const [n,s] of [['Berta','w'],['Carla','w']]){const p=await handy(url);await p.click('#ab18');await p.fill('#name',n);await p.check(`input[value=${s}]`);await p.click('#join');await p.waitForSelector('#s-warten:not([hidden])');g.push(p)}
+ await h.waitForFunction(()=>document.querySelectorAll('#liste li').length===3);await h.waitForTimeout(300);
+ console.log('warten:',await g[0].textContent('#s-warten'));await shot(h,'2');assert.equal(await h.textContent('#gruppe'),'Gemischte Gruppe');
+ await h.selectOption('#runden','20');await h.click('#los');
+ let gez=0;const alle=[h,...g];
+ for(let i=1;i<=20;i++){
+  for(const p of alle)await p.waitForFunction(i=>document.querySelector('#nierunde').textContent===`Runde ${i} von 20`&&document.querySelector('#nieergebnis').hidden,i);
+  const f=await h.textContent('#niefuer');const erw=/Frauen/.test(f)?[0,1,1]:/Männer/.test(f)?[1,0,0]:[1,1,1];if(f)gez++;
+  for(let k=0;k<3;k++)assert.equal(await alle[k].isVisible('#nieja'),!!erw[k]);
+  if(i===1)await shot(g[0],'3');
+  if(i===2)await h.click('#nieaufloesen');
+  else for(let k=0;k<3;k++)if(erw[k])await alle[k].click(k===1?'#nieja':k===2?'#nieweiss':'#nienein');
+  for(const p of alle)await p.waitForSelector('#nieergebnis:not([hidden])');
+  const t=await g[1].textContent('#nietrinkt');assert(!/Anton|Carla/.test(t),t);if(i===1){console.log(t);await shot(h,'4')}
+  await h.click('#nieweiter');}
+ await h.waitForSelector('#neu:not([hidden])');console.log('gezielt',gez,'|',await g[0].textContent('#niesatz'));await shot(h,'5');
+ await h.click('#ende');await g[0].waitForSelector('#s-warten:not([hidden])');assert(/wählt/.test(await g[0].textContent('#wartetext')));
+ // Wer bin ich
+ await h.click('[data-spiel=wer]');await h.waitForTimeout(300);assert(/Wer bin/.test(await g[0].textContent('#wartetext')));await shot(h,'6');
+ await h.click('#los');
+ await g[0].waitForFunction(()=>!document.querySelector('#buzz').disabled&&!document.querySelector('#s-spiel').hidden,null,{timeout:90000});
+ await g[0].click('#buzz');await g[0].fill('#text','Quatsch');await g[0].click('#antwort .zeile button');
+ await h.waitForFunction(()=>/Berta trinkt 1 Schluck/.test(document.querySelector('#trinkt').textContent));console.log('falsch ok');
+ await h.waitForSelector('#gilt:not([hidden])');await shot(h,'7');
+ await h.click("#gilt");await g[1].waitForFunction(()=>/Berta verteilt 3 Schlucke/.test(document.querySelector('#trinkt').textContent));console.log('gilt ok');
+ await g[0].close();await h.waitForFunction(()=>document.querySelectorAll('#punkte li').length===2,null,{timeout:60000});console.log('weg ok');
+ await h.click('#ende');await h.click('[data-spiel=wer]');assert(await h.isEnabled('#los'));
+ console.log('FEHLER',fehler);await b.close()})().catch(e=>{console.error(e);process.exit(1)});
