@@ -36,6 +36,23 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 - Ablauf: Begrüßung, Hinweis groß auf der Karte, nach einer Lesepause ein Spruch darunter
 - Universalmarker "Alldingo Gaming" (marker.png) liegt für spätere Spiele bereit
 
+## Stimmen für eine spätere Auswahl
+Alle behalten (Wunsch von Allen). Supertonic 3 über sherpa-onnx, Modell unter OpenRAIL-M: Aufnahmen frei nutzbar, müssen als künstlich erzeugt gekennzeichnet sein. Je Text mehrere Versuche, der lebendigste verständliche gewinnt.
+
+| Name | Einstellung |
+| --- | --- |
+| Neu 1 | Stimme 2, Tempo 0,98 |
+| Neu 2 | Stimme 0, Tempo 1,0 |
+| Neu 3 | Stimme 4, Tempo 0,98 |
+| Mann neu | Stimme 5, Tempo 1,0 |
+| Kobold | Stimme 8, Tempo 1,04, lacht über das Zeichen <laugh>, danach mit ffmpeg verfremdet |
+| Frau A, Frau B | Stimme 2 und 4, Tempo 0,82, tiefer |
+| Mann A, Mann B | Stimme 6 und 9, Tempo 0,84 |
+| Frau C, jetzige Stimme | Piper kerstin (CC0) |
+| Mann C | Piper thorsten (CC0) |
+
+- Keine Kinderstimme: Die Anwendung ist ab 18
+
 ## Regeln für Inhalte
 1. Mindestalter 18 Jahre
 2. Keine Nacktheit, keine sexuellen Handlungen, keine sexualisierten Bilder
