@@ -3,13 +3,13 @@ import {createFiguren} from './figuren.js';
 import {L,INTRO,EXTRA} from './sprueche.js';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
+import {gastgeberNetz,spielerNetz} from './netz.js';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>['s-start','s-lobby','s-spiel'].forEach(s=>$(s).hidden=s!==id);
 const raum=new URLSearchParams(location.search).get('raum');
-const PREFIX='ratefiguren-';
 const STIMME={prof:'karlsson',lehr:'kerstin',gob:'quietsch'};
-let istHost=false,peer,hostConn,ich='host',spieler=[],conns={},zustand=null;
+let istHost=false,netz,ich='host',spieler=[],conns={},punktestand={},zustand=null;
 
 // ---------- Ton (nur dort, wo er eingeschaltet ist) ----------
 let ctx,quellen=[],auftrag=0,tonAn=false;const clips={};
@@ -44,17 +44,29 @@ async function starteAnsicht(mitAR){
   const box=$('stage'),buehne=new THREE.Group();
   if(mitAR){
     const {MindARThree}=await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
-    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind',uiScanning:'no',uiLoading:'no',uiError:'no'});
+    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind',uiScanning:'no',uiLoading:'no',uiError:'no',filterMinCF:0.0001,filterBeta:0.001,warmupTolerance:3,missTolerance:12});
     const anker=ar.addAnchor(0),halter=new THREE.Group();
     const suche=document.createElement('p');suche.id='suche';suche.textContent='Richte die Kamera auf den Marker';box.appendChild(suche);
     anker.onTargetFound=()=>suche.hidden=true;anker.onTargetLost=()=>suche.hidden=false;
-    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.24);halter.add(buehne);anker.group.add(halter);
+    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.24);halter.add(buehne);
+    // eigene, geglättete Lage: kleine Zitterbewegungen werden gedämpft, große folgen schnell
+    const ruhig=new THREE.Group();ruhig.add(halter);ar.scene.add(ruhig);ruhig.visible=false;
+    const ort=new THREE.Vector3(),drehung=new THREE.Quaternion(),mass=new THREE.Vector3();
     figuren=createFiguren(THREE,buehne);
     await ar.start();
     const lage=new THREE.Vector3();
     ar.renderer.setAnimationLoop(ms=>{
       // Figur zum Betrachter drehen
-      if(anker.group.visible){halter.updateWorldMatrix(true,false);lage.set(0,0,0);halter.worldToLocal(lage);const ziel=Math.atan2(lage.x,lage.z);buehne.rotation.y+=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y))*.05}
+      if(anker.group.visible){
+        anker.group.matrix.decompose(ort,drehung,mass);
+        if(!ruhig.visible){ruhig.position.copy(ort);ruhig.quaternion.copy(drehung);ruhig.scale.copy(mass);ruhig.visible=true}
+        else{
+          ruhig.position.lerp(ort,Math.min(.5,.03+ruhig.position.distanceTo(ort)/mass.x*1.2));
+          ruhig.quaternion.slerp(drehung,Math.min(.5,.03+ruhig.quaternion.angleTo(drehung)*.8));
+          ruhig.scale.lerp(mass,.05);
+        }
+      }else ruhig.visible=false;
+      if(ruhig.visible){halter.updateWorldMatrix(true,false);lage.set(0,0,0);halter.worldToLocal(lage);const ziel=Math.atan2(lage.x,lage.z),ab=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y));if(Math.abs(ab)>.25)buehne.rotation.y+=ab*.03}
       figuren.update(ms);ar.renderer.render(ar.scene,ar.camera);
     });
   }else{
@@ -171,52 +183,60 @@ function befehl(id,m){
   if(m.art==='buzz'&&G.z.phase!=='lobby')buzz(id);
   if(m.art==='antwort'&&G.z.phase!=='lobby')pruefe(id,m.liste);
 }
-const an=m=>istHost?befehl('host',m):hostConn?.open&&hostConn.send(m);
+const an=m=>istHost?befehl('host',m):netz?.send(m);
 
 // ---------- Verbindung ----------
 const name_=()=>$('name').value.trim().slice(0,14);
-function eroeffnen(){
-  const code=Math.random().toString(36).slice(2,8);
-  peer=new Peer(PREFIX+code);
-  peer.on('error',e=>$('info').textContent='Verbindung fehlgeschlagen: '+e.type);
-  peer.on('open',()=>{
-    istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);
-    spieler=[{id:'host',name:name_()||'Gastgeber',punkte:0}];
-    const url=location.origin+location.pathname+'?raum='+code;
-    const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
-    $('link').textContent=url;$('link').href=url;$('hostbox').hidden=false;zeige('s-lobby');lobby();
-  });
-  peer.on('connection',c=>{
-    c.on('data',m=>{
-      if(!m||typeof m!=='object')return;
-      if(m.art==='neu'){
-        if(spieler.length>=4||G.z.phase!=='lobby'){c.send({phase:'voll'});return}
-        conns[c.peer]=c;spieler.push({id:c.peer,name:String(m.name||'').slice(0,14)||'Spieler '+(spieler.length+1),punkte:0});
-        c.send({du:c.peer});sende();
-      }else if(conns[c.peer])befehl(c.peer,m);
-    });
-    c.on('close',()=>{
-      if(!conns[c.peer])return;delete conns[c.peer];
-      const war=G.z.buzzer===c.peer;spieler=spieler.filter(p=>p.id!==c.peer);
-      if(war){G.z.phase='hinweis';G.z.buzzer=null;halt();warten()}
-      sende();
-    });
-  });
+function entferne(id){
+  if(!conns[id])return;
+  punktestand[id]=spieler.find(p=>p.id===id)?.punkte||0;
+  delete conns[id];spieler=spieler.filter(p=>p.id!==id);
+  if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();warten()}
+  sende();
 }
-function beitreten(){
-  $('info').textContent='Verbinde ...';
-  peer=new Peer();
-  peer.on('error',e=>$('info').textContent='Verbindung fehlgeschlagen: '+e.type);
-  peer.on('open',()=>{
-    hostConn=peer.connect(PREFIX+raum,{reliable:true});
-    hostConn.on('open',()=>{hostConn.send({art:'neu',name:name_()});zeige('s-lobby')});
-    hostConn.on('data',m=>{
-      if(m.du){ich=m.du;return}
-      if(m.phase==='voll'){zeige('s-start');$('info').textContent='Das Spiel ist voll oder läuft schon.';return}
+function vonSpieler(id,m){
+  if(m.art==='weg')return entferne(id);
+  if(m.art!=='neu'){if(conns[id])befehl(id,m);return}
+  if(!conns[id]){
+    const bekannt=id in punktestand;
+    if(spieler.length>=4||(G.z.phase!=='lobby'&&!bekannt)){netz.send(id,{phase:'voll'});return}
+    conns[id]={open:true,send:d=>netz.send(id,d)};
+    spieler.push({id,name:String(m.name||'').slice(0,14)||'Spieler '+(spieler.length+1),punkte:punktestand[id]||0});
+  }
+  netz.send(id,{du:id});sende();
+}
+async function eroeffnen(){
+  const code=Math.random().toString(36).slice(2,10);
+  $('info').textContent='Verbinde mit dem Server ...';
+  try{netz=await gastgeberNetz(code,vonSpieler)}
+  catch(e){$('info').textContent='Kein Server erreichbar. Bitte Internet prüfen und Seite neu laden.';return}
+  istHost=true;tonAn=true;$('stumm').setAttribute('aria-pressed',true);$('info').textContent='';
+  spieler=[{id:'host',name:name_()||'Gastgeber',punkte:0}];
+  const url=`${location.origin}${location.pathname}?raum=${code}&s=${netz.server}`;
+  const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
+  $('link').textContent=url;$('link').href=url;$('hostbox').hidden=false;zeige('s-lobby');lobby();
+}
+async function beitreten(){
+  $('info').textContent='Verbinde mit dem Server ...';
+  let id=null;try{id=sessionStorage.getItem('ich')}catch(e){}
+  id=id||'s'+Math.random().toString(36).slice(2,10);
+  try{sessionStorage.setItem('ich',id)}catch(e){}
+  let drin=false,versuche=0;
+  const fehler=t=>{zeige('s-start');$('info').textContent=t;$('join').disabled=false};
+  try{
+    netz=await spielerNetz(raum,id,Number(new URLSearchParams(location.search).get('s'))||0,m=>{
+      if(m.du){ich=m.du;if(!drin){drin=true;$('info').textContent='';zeige('s-lobby')}return}
+      if(m.phase==='voll'){drin=true;fehler('Das Spiel ist voll oder läuft schon.');return}
       darstellen(m);
-    });
-    hostConn.on('close',()=>{zeige('s-start');$('info').textContent='Verbindung zum Gastgeber verloren.'});
-  });
+    },()=>netz?.send({art:'neu',name:name_()}));
+  }catch(e){fehler('Kein Server erreichbar. Bitte Internet prüfen und nochmal tippen.');return}
+  $('info').textContent='Suche den Gastgeber ...';
+  const melden=()=>{
+    if(drin)return;
+    if(++versuche>5){netz.ende();fehler('Der Gastgeber antwortet nicht. Ist sein Spiel noch geöffnet?');return}
+    netz.send({art:'neu',name:name_()});setTimeout(melden,2500);
+  };
+  melden();
 }
 
 // ---------- Bedienung ----------

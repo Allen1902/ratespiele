@@ -16,7 +16,8 @@
 - personen.js: Personen und Hinweise (selbst erweiterbar)
 - sprueche.js: Sprüche der Figuren
 - figuren.js: 3D Figuren und Animationen
-- spiel.js: Spielregeln und Verbindung
+- spiel.js: Spielregeln
+- netz.js: Verbindung der Handys
 - voices/: Sprachaufnahmen (Stimmen Karlsson, Kerstin, Thorsten)
 
 Neue Personen und geänderte Sprüche liest das Handy mit seiner Vorlesefunktion vor, bis neue Aufnahmen erzeugt sind.
