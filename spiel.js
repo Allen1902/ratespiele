@@ -44,7 +44,7 @@ async function starteAnsicht(mitAR){
   const box=$('stage'),buehne=new THREE.Group();
   if(mitAR){
     const {MindARThree}=await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
-    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind',uiScanning:'no',uiLoading:'no',uiError:'no',filterMinCF:0.0001,filterBeta:0.001,warmupTolerance:3,missTolerance:12});
+    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind?v=4',uiScanning:'no',uiLoading:'no',uiError:'no',filterMinCF:0.0001,filterBeta:0.001,warmupTolerance:3,missTolerance:12});
     const anker=ar.addAnchor(0),halter=new THREE.Group();
     const suche=document.createElement('p');suche.id='suche';suche.textContent='Richte die Kamera auf den Marker';box.appendChild(suche);
     anker.onTargetFound=()=>suche.hidden=true;anker.onTargetLost=()=>suche.hidden=false;
