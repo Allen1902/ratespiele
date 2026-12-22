@@ -8,9 +8,9 @@ let mood='idle',talkUntil=0,t=0,start=null,jetzt=0,who='prof';
 const setMood=m=>{mood=who!=='lehr'&&(m==='kuss'||m==='tanz')?'joy':m;start=jetzt;t=0;talkUntil=0};
 const talk=sek=>{talkUntil=t+sek};
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f9a,1.7));
-const sun=new THREE.DirectionalLight(0xfff2e0,1.6);sun.position.set(3,6,5);scene.add(sun);
-const rim=new THREE.DirectionalLight(0x9fc4ff,.9);rim.position.set(-4,3,-3);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a2226,1.05));
+const sun=new THREE.DirectionalLight(0xffe2b8,1.25);sun.position.set(3,6,5);scene.add(sun);
+const rim=new THREE.DirectionalLight(0xe6bb66,1.1);rim.position.set(-4,3,-3);scene.add(rim);
 const ramp=new THREE.DataTexture(new Uint8Array([135,200,255]),3,1,THREE.RedFormat);ramp.needsUpdate=true;
 const cache={};
 const mat=c=>cache[c]||(cache[c]=new THREE.MeshToonMaterial({color:c,gradientMap:ramp}));

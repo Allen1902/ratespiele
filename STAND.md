@@ -4,10 +4,10 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Anwendung "Spieleabend"
 - Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
-- Live: https://allen1902.github.io/ratespiele/?v=18 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
+- Live: https://allen1902.github.io/ratespiele/?v=19 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
 - Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
 - Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
-- Design: Bar am späten Abend, Schwarz und Gold, Rot für Vorhang, Buzzer und Karten, viel Tiefe und Kontrast (Wunsch von Allen, Freigabe steht noch aus) oben in stil.css, Schriften in schriften/ (freie Lizenz). Stimmung über Licht, Farbe und Texte
+- Design: Bar am späten Abend, Schwarz und Gold, Rot für Vorhang, Buzzer und Karten, alles sehr dunkel, Gold nur als Linie und Schrift, viel Tiefe und Kontrast (Wunsch von Allen, Freigabe steht noch aus) oben in stil.css, Schriften in schriften/ (freie Lizenz). Stimmung über Licht, Farbe und Texte
 - Gruppe ergibt sich aus den Angaben: Frauenrunde, Männerrunde, gemischte Gruppe
 - Moderatorin oder Moderator erscheinen erst im Spiel, Spiele gehen auch ohne sie
 

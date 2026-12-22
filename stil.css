@@ -1,19 +1,19 @@
-/* Bar am späten Abend. Schwarz und Gold bestimmen, Rot setzt die Glanzpunkte (Vorhang, Buzzer, Spielkarten). Alles andere ist daraus gemischt. */
+/* Bar am späten Abend. Schwarz bestimmt. Gold nur als Linie, Schrift und Lichtpunkt, Rot dunkel für Vorhang, Buzzer und Karten. Alles andere ist daraus gemischt. */
 @font-face{font-family:Yeseva;src:url(schriften/yeseva.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Alegreya;src:url(schriften/alegreya-400.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Alegreya;font-weight:700;src:url(schriften/alegreya-700.woff2) format('woff2');font-display:swap}
-:root{--schwarz:#080506;--gold:#e6bb66;--rot:#a5122c;--text:color-mix(in srgb,var(--gold) 20%,#fff);
-  --rottief:color-mix(in srgb,var(--rot) 38%,var(--schwarz));--goldhell:color-mix(in srgb,var(--gold) 55%,#fff);--goldtief:color-mix(in srgb,var(--gold) 68%,var(--schwarz));
-  --metall:linear-gradient(var(--goldhell),var(--gold) 42%,var(--goldtief));
+:root{--schwarz:#050304;--gold:#d9ab55;--rot:#6d0b1c;--text:color-mix(in srgb,var(--gold) 28%,#f4efe8);
+  --rottief:color-mix(in srgb,var(--rot) 38%,var(--schwarz));--goldhell:color-mix(in srgb,var(--gold) 55%,#fff);
+  --lack:linear-gradient(color-mix(in srgb,var(--gold) 20%,var(--schwarz)),color-mix(in srgb,var(--gold) 6%,var(--schwarz)));
   --schatten:0 10px 24px -8px #000,0 2px 4px #000a;
-  --tisch:color-mix(in srgb,var(--gold) 9%,var(--schwarz));--linie:color-mix(in srgb,var(--gold) 40%,var(--schwarz));--leise:color-mix(in srgb,var(--text) 76%,var(--schwarz));
+  --tisch:color-mix(in srgb,var(--gold) 5%,var(--schwarz));--linie:color-mix(in srgb,var(--gold) 30%,var(--schwarz));--leise:color-mix(in srgb,var(--text) 76%,var(--schwarz));
   color-scheme:dark}
 html{background:var(--schwarz)}
 body{margin:0;min-height:100dvh;font-variant-numeric:lining-nums;color:var(--text);font:18px/1.4 Alegreya,system-ui,sans-serif;}
 /* Goldenes Lampenlicht von oben, roter Schein von unten */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
-  radial-gradient(90% 42% at 50% -8%,color-mix(in srgb,var(--gold) 46%,transparent),transparent),
-  radial-gradient(130% 34% at 50% 110%,color-mix(in srgb,var(--rot) 80%,transparent),transparent),var(--schwarz)}
+  radial-gradient(90% 42% at 50% -8%,color-mix(in srgb,var(--gold) 15%,transparent),transparent),
+  radial-gradient(130% 34% at 50% 110%,color-mix(in srgb,var(--rot) 45%,transparent),transparent),var(--schwarz)}
 main{max-width:440px;margin:0 auto;padding:16px 16px max(24px,env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 h1,h2,.spiel strong,#niesatz,#buzz,#trinkt,#nietrinkt{font-family:Yeseva,Georgia,serif;font-weight:400}
@@ -32,7 +32,7 @@ button:disabled{color:var(--leise);background:transparent;box-shadow:none;cursor
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 ::placeholder{color:var(--leise);opacity:1}
 .voll,#name,select{display:block;width:100%;margin:10px 0}
-.haupt:not(:disabled),#mikro{background:var(--metall);border:0;color:var(--schwarz);box-shadow:var(--schatten),inset 0 1px 0 #fff9}
+.haupt:not(:disabled),#mikro{background:var(--lack);border:2px solid var(--gold);color:var(--gold);box-shadow:var(--schatten),inset 0 1px 0 #fff3}
 .leise{background:transparent;border-color:transparent;box-shadow:none;color:var(--leise);font-weight:400}
 .zeile{display:flex;gap:8px;align-items:center;margin:8px 0}.zeile input{flex:1;min-width:0}
 
@@ -44,21 +44,21 @@ fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:10px;align-items:cent
 legend{float:left;padding:0;margin-right:4px}
 fieldset label{flex:1;position:relative;display:grid;place-items:center;min-height:52px;border-radius:26px;border:1px solid var(--linie);cursor:pointer}
 fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-fieldset label:has(:checked){background:var(--metall);box-shadow:var(--schatten),inset 0 1px 0 #fff9;color:var(--schwarz);border-color:var(--gold);font-weight:700}
+fieldset label:has(:checked){background:var(--lack);box-shadow:var(--schatten),inset 0 0 0 1px var(--gold);color:var(--gold);border-color:var(--gold);font-weight:700}
 fieldset label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
 
 /* Spiele als lackierte Karten */
 #spiele{display:grid;gap:14px;margin-top:14px}
 .spiel{margin:0;padding:20px;text-align:left;font-weight:400;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--rottief));border-radius:22px;
   background:radial-gradient(120% 130% at 100% 0,var(--rot),var(--rottief) 55%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));
-  box-shadow:0 18px 30px -12px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 45%,transparent)}
+  box-shadow:0 18px 30px -12px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 22%,transparent)}
 .spiel strong{display:block;font-size:31px;line-height:1.15;margin-bottom:6px;text-shadow:0 2px 6px #000a}
 .spiel span{display:block}
 
 /* Lobby */
 #s-lobby label{display:grid;grid-template-columns:110px 1fr;align-items:center}
 #hostbox{text-align:center}
-#qr{max-width:220px;margin:16px auto;padding:12px;background:var(--gold);border-radius:16px;box-shadow:var(--schatten)}#qr svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+#qr{max-width:180px;margin:16px auto;padding:8px;background:color-mix(in srgb,var(--gold) 88%,var(--schwarz));border-radius:12px;box-shadow:var(--schatten)}#qr svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 #link{word-break:break-all;font-size:15px;color:var(--leise)}
 #gruppe{font-weight:700;margin-top:20px}#gruppe:empty,#lobbyinfo:empty,#info:empty,#meldung:empty{display:none}
 #beschreibung,#lobbyinfo{color:var(--leise)}
@@ -72,38 +72,38 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
 #stage{position:relative;overflow:hidden;width:100%;height:46vh;border-radius:24px;touch-action:none;z-index:0;
   /* roter Samtvorhang im goldenen Scheinwerfer, zum Rand hin dunkel */
   border:1px solid color-mix(in srgb,var(--gold) 55%,var(--schwarz));box-sizing:border-box;box-shadow:0 20px 34px -14px #000;
-  background:radial-gradient(48% 52% at 50% 36%,color-mix(in srgb,var(--gold) 80%,transparent),transparent),
-    radial-gradient(75% 72% at 50% 42%,transparent 30%,color-mix(in srgb,var(--schwarz) 88%,transparent)),
-    repeating-linear-gradient(90deg,var(--rottief) 0,var(--rot) 13px,color-mix(in srgb,var(--rot) 82%,var(--gold)) 18px,var(--rot) 23px,var(--rottief) 38px)}
+  background:radial-gradient(44% 50% at 50% 34%,color-mix(in srgb,var(--gold) 30%,transparent),transparent),
+    radial-gradient(75% 72% at 50% 42%,transparent 12%,color-mix(in srgb,var(--schwarz) 94%,transparent)),
+    repeating-linear-gradient(90deg,var(--rottief) 0,var(--rot) 13px,color-mix(in srgb,var(--rot) 88%,var(--gold)) 18px,var(--rot) 23px,var(--rottief) 38px)}
 #trinkt,#nietrinkt{font-size:26px;line-height:1.2;text-align:center;margin:14px 0}
 #bubble{min-height:50px;margin:12px 0;padding:12px 16px;text-align:center;background:var(--tisch);border:1px solid var(--linie);border-radius:20px}
 #bubble:empty{visibility:hidden}
 #buzz{font-size:30px;padding:16px;border-radius:44px;min-height:84px}
-#buzz:not(:disabled){color:var(--goldhell);border:3px solid var(--gold);text-shadow:0 2px 4px #000a;
-  background:radial-gradient(90% 110% at 50% -10%,color-mix(in srgb,var(--rot) 78%,#fff),var(--rot) 48%,color-mix(in srgb,var(--rot) 62%,var(--schwarz)));
-  box-shadow:0 7px 0 var(--goldtief),0 20px 30px -6px #000}
-#buzz:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 var(--goldtief),0 8px 14px -4px #000}
+#buzz:not(:disabled){color:var(--goldhell);border:2px solid var(--gold);text-shadow:0 2px 4px #000a;
+  background:radial-gradient(90% 110% at 50% -10%,color-mix(in srgb,var(--rot) 88%,#fff),var(--rot) 48%,color-mix(in srgb,var(--rot) 62%,var(--schwarz)));
+  box-shadow:0 7px 0 color-mix(in srgb,var(--gold) 38%,var(--schwarz)),0 20px 30px -6px #000}
+#buzz:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--gold) 38%,var(--schwarz)),0 8px 14px -4px #000}
 #buzz:disabled{font:400 18px Alegreya,system-ui,sans-serif}
 #verteilen h2{margin:16px 0 4px}
 #verteilen:not([hidden])~#buzz,#verteilen:not([hidden])~#bubble,#antwort:not([hidden])~#bubble{display:none}
 #hinweise{padding-left:28px}#hinweise li::marker{color:var(--leise)}
-#stumm{width:100%}#stumm[aria-pressed=true]{background:var(--gold);color:var(--schwarz)}
+#stumm{width:100%}#stumm[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 
 /* Ich hab noch nie */
-#niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--metall);color:var(--schwarz);font-weight:700}#niefuer:empty{display:none}
+#niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--lack);color:var(--gold);border:1px solid var(--gold);font-weight:700}#niefuer:empty{display:none}
 #niesatz{font-size:33px;line-height:1.22;margin:16px 0 24px;padding:24px 22px;box-sizing:border-box;border-radius:24px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--rottief));
-  background:radial-gradient(120% 100% at 50% 0,var(--rot),var(--rottief) 60%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));box-shadow:0 20px 34px -14px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 45%,transparent);text-shadow:0 2px 6px #000a;min-height:36vh;display:grid;align-content:center;overflow-wrap:break-word}
-#nieknoepfe [aria-pressed=true]{background:var(--metall);border-color:var(--gold);color:var(--schwarz)}
+  background:radial-gradient(120% 100% at 50% 0,var(--rot),var(--rottief) 60%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));box-shadow:0 20px 34px -14px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 22%,transparent);text-shadow:0 2px 6px #000a;min-height:36vh;display:grid;align-content:center;overflow-wrap:break-word}
+#nieknoepfe [aria-pressed=true]{background:var(--lack);border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 #nieergebnis{margin-bottom:28px}#nietrinkt{font-size:32px}#niespruch{text-align:center}
 
 /* Du musst trinken: das Glas läuft voll */
-#alarm{position:fixed;inset:0;z-index:10;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz);color:var(--schwarz)}
-#alarm::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--goldhell),var(--gold) 30%,var(--goldtief));box-shadow:inset 0 10px 0 #fff8;animation:fuellen 1.6s cubic-bezier(.3,.7,.3,1) both}
+#alarm{position:fixed;inset:0;z-index:10;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz);color:var(--gold)}
+#alarm::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--rot),var(--rottief) 45%,var(--schwarz));border-top:3px solid var(--gold);box-sizing:border-box;animation:fuellen 1.6s cubic-bezier(.3,.7,.3,1) both}
 #alarm>*{position:relative}
-#alarm h1{color:inherit;font-size:min(16vw,64px);line-height:1;margin:0 0 16px}#alarm h1::after{margin:18px auto 0}#alarm p{font-size:24px;margin:0 0 40px}
-#alarm button{background:linear-gradient(color-mix(in srgb,var(--rot) 85%,#fff),var(--rot) 40%,color-mix(in srgb,var(--rot) 65%,var(--schwarz)));color:var(--text);border:0;box-shadow:0 14px 24px -8px #0009;min-height:64px;border-radius:32px;font-size:22px}
+#alarm h1{color:inherit;font-size:min(16vw,64px);line-height:1;margin:0 0 16px}#alarm h1::after{margin:18px auto 0;background:var(--gold)}#alarm p{color:var(--text)}#alarm p{font-size:24px;margin:0 0 40px}
+#alarm button{background:var(--lack);color:var(--gold);border:2px solid var(--gold);min-height:64px;border-radius:32px;font-size:22px}
 @keyframes fuellen{from{transform:translateY(100%)}}
 /* Ohne Vibration zusätzlich blinken: höchstens ein Wechsel pro Sekunde, nur kurz */
 #alarm.blinkt::before{animation:fuellen .9s cubic-bezier(.3,.7,.3,1) both,blinken 1s steps(1) .9s 5}
-@keyframes blinken{50%{opacity:.6}}
+@keyframes blinken{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#alarm::before,#alarm.blinkt::before{animation:none}}
