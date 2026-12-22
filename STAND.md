@@ -4,7 +4,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Anwendung "Spieleabend"
 - Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
-- Live: https://allen1902.github.io/ratespiele/?v=14 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
+- Live: https://allen1902.github.io/ratespiele/?v=15 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
 - Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
 - Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
 - Gruppe ergibt sich aus den Angaben: Frauenrunde, Männerrunde, gemischte Gruppe
@@ -16,6 +16,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Spiel "Wer bin ich?"
 - Trinkregeln: falsch 1 Schluck, richtig verteilt 3 bis 1 Schlucke je nach Hinweis, weiß es keiner, trinken alle
+- Schlucke verteilen: Wer richtig rät, tippt eine Person an oder lässt den Zufall entscheiden (nach 30 Sekunden automatisch). Deren Handy vibriert und zeigt "Du musst trinken" (alarm.js). iPhone kann im Browser nicht vibrieren, dort Ton und Blinken
 - Belohnung (BELOHNUNGEN in spiel.js): Treffer Luftkuss mit Zwinkern, Sieg Partytanz, angezogen. Bisher nur Moderatorin, die anderen jubeln
 - Ablauf: freundliche Begrüßung, dann frech; Hinweis ankündigen, Hinweis allein, kurze Pause, dann Spruch
 - Universalmarker "Alldingo Gaming" (marker.png) liegt für spätere Spiele bereit

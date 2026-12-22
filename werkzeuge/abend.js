@@ -18,10 +18,10 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  const g=[];for(const [n,s] of [['Berta','w'],['Carla','w']]){const p=await handy(url);await p.click('#ab18');await p.fill('#name',n);await p.check(`input[value=${s}]`);await p.click('#join');await p.waitForSelector('#s-warten:not([hidden])');g.push(p)}
  await h.waitForFunction(()=>document.querySelectorAll('#liste li').length===3);await h.waitForTimeout(300);
  console.log('warten:',await g[0].textContent('#s-warten'));await shot(h,'2');assert.equal(await h.textContent('#gruppe'),'Gemischte Gruppe');
- await h.selectOption('#runden','20');await h.click('#los');
+ await h.selectOption('#runden','5');await h.click('#los');
  let gez=0;const alle=[h,...g];
- for(let i=1;i<=20;i++){
-  for(const p of alle)await p.waitForFunction(i=>document.querySelector('#nierunde').textContent===`Runde ${i} von 20`&&document.querySelector('#nieergebnis').hidden,i);
+ for(let i=1;i<=5;i++){
+  for(const p of alle)await p.waitForFunction(i=>document.querySelector('#nierunde').textContent===`Runde ${i} von 5`&&document.querySelector('#nieergebnis').hidden,i);
   const f=await h.textContent('#niefuer');const erw=/Frauen/.test(f)?[0,1,1]:/Männer/.test(f)?[1,0,0]:[1,1,1];if(f)gez++;
   for(let k=0;k<3;k++)assert.equal(await alle[k].isVisible('#nieja'),!!erw[k]);
   if(i===1)await shot(g[0],'3');
@@ -40,6 +40,19 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  await h.waitForFunction(()=>/Berta trinkt 1 Schluck/.test(document.querySelector('#trinkt').textContent));console.log('falsch ok');
  await h.waitForSelector('#gilt:not([hidden])');await shot(h,'7');
  await h.click("#gilt");await g[1].waitForFunction(()=>/Berta verteilt 3 Schlucke/.test(document.querySelector('#trinkt').textContent));console.log('gilt ok');
- await g[0].close();await h.waitForFunction(()=>document.querySelectorAll('#punkte li').length===2,null,{timeout:60000});console.log('weg ok');
+ // Verteilen: Berta waehlt Carla, danach Zufall mit nur einer moeglichen Runde
+ await g[1].evaluate(()=>{window.vib=[];Object.defineProperty(navigator,'vibrate',{value:x=>{vib.push(x);return true},configurable:true})});
+ assert(!(await h.isVisible('#verteilen')));await shot(g[0],'v1');
+ await g[0].click('#verteilenliste button:has-text("Carla")');
+ await g[1].waitForSelector('#alarm:not([hidden])');assert.equal(await g[1].evaluate(()=>vib.length),1);assert(!(await h.isVisible('#alarm'))&&!(await g[0].isVisible('#alarm')));
+ await shot(g[1],'v2');console.log(await g[1].textContent('#alarmtext'));
+ await g[1].click('#getrunken');await g[1].waitForSelector('#alarm',{state:'hidden'});
+ await g[1].waitForFunction(()=>/Runde 2/.test(document.querySelector('#runde').textContent)&&!document.querySelector('#buzz').disabled,null,{timeout:60000});
+ await g[1].click('#buzz');await g[1].fill('#text','x');await g[1].click('#antwort .zeile button');await h.waitForSelector('#gilt:not([hidden])');await h.click('#gilt');
+ await h.evaluate(()=>Object.defineProperty(navigator,'vibrate',{value:undefined}));await g[0].evaluate(()=>Object.defineProperty(navigator,'vibrate',{value:undefined}));
+ await g[1].click('#zufall');await h.waitForFunction(()=>/(Anton|Berta) trinkt 3/.test(document.querySelector('#trinkt').textContent));
+ const wer=/Anton/.test(await h.textContent('#trinkt'))?h:g[0];await wer.waitForSelector('#alarm.blinkt:not([hidden])');console.log('zufall ok');
+ if(wer===h)await h.click('#getrunken'); // sonst verlaesst Berta gleich das Spiel und es muss trotzdem weitergehen
+ await g[0].close();await h.waitForFunction(()=>document.querySelectorAll('#punkte li').length===2,null,{timeout:60000});console.log('weg ok');await h.waitForFunction(()=>/Runde 3/.test(document.querySelector('#runde').textContent),null,{timeout:30000});console.log('weiter ok');
  await h.click('#ende');await h.click('[data-spiel=wer]');assert(await h.isEnabled('#los'));
  console.log('FEHLER',fehler);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

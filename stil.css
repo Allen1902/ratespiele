@@ -29,3 +29,10 @@ input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--fg)}
 #niefuer:empty{display:none}
 #niespruch{text-align:center}
 #nieknoepfe [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#verteilen h2{font-size:20px;margin:12px 0 4px}
+#alarm{position:fixed;inset:0;z-index:10;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--fg);color:var(--bg)}
+#alarm h1{font-size:44px;line-height:1.1;margin:0 0 12px}#alarm p{font-size:24px;margin:0 0 32px}
+/* höchstens ein Wechsel pro Sekunde, nur kurz */
+#alarm.blinkt{animation:blinken 1s steps(1) 5}
+@keyframes blinken{50%{background:var(--bg);color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){#alarm.blinkt{animation:none}}

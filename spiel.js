@@ -5,6 +5,7 @@ import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
 import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=14';
+import {alarm} from './alarm.js?v=15';
 import {starteNochNie} from './nochnie.js?v=14';
 
 const $=id=>document.getElementById(id);
@@ -69,12 +70,18 @@ function oeffneAnsicht(){
   catch(e){console.error(e);$('meldung').textContent='Die Figur kann auf diesem Gerät nicht angezeigt werden. Das Spiel läuft trotzdem.'}
 }
 function darstellen(z){
-  zustand=z;
+  zustand=z;alarm(z.trinker,ich,ctx);
   if(z.phase==='lobby'){if(istHost)lobbyAnzeige();else wartebild();return}
   wachBleiben();
   $('neu').hidden=z.phase!=='ende';
   if(z.spiel==='nie'){darstellenNie(z);return}
   zeige('s-spiel');oeffneAnsicht();
+  $('verteilen').hidden=z.verteiler?.id!==ich;
+  if(z.verteiler?.id===ich){
+    $('verteilentitel').textContent=`Wer trinkt ${schlucke(z.verteiler.n)}?`;
+    $('verteilenliste').replaceChildren(...z.spieler.filter(p=>p.id!==ich).map(p=>{
+      const b=document.createElement('button');b.className='voll';b.textContent=p.name;b.onclick=()=>an({art:'verteilen',an:p.id});return b}));
+  }
   $('trinkt').hidden=!z.trinkt;$('trinkt').textContent=z.trinkt||'';
   $('runde').textContent=z.phase==='ende'?'Spielende':`Runde ${z.runde} von ${z.von}`;
   $('wert').textContent=z.wert?`Für ${z.wert} ${z.wert===1?'Punkt':'Punkte'}`:'';
@@ -145,7 +152,7 @@ const spruch=m=>{const f=G.figur;return zufall((EXTRA[f]||L)[m])};
 const S=(m,t)=>['s',`${m}|${t}`];
 function sende(){const z={...G.z,spieler:spieler.map(({id,name,punkte})=>({id,name,punkte}))};Object.values(conns).forEach(c=>c.send(z));darstellen(z)}
 function szene(mood,teile,extra={},vorweg=''){
-  G.z={...G.z,trinkt:'',...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
+  G.z={...G.z,trinkt:'',verteiler:null,trinker:null,...extra,mood,teile,text:vorweg+teile.map(t=>t[1].split('|').pop()).join(' '),szene:G.z.szene+1};sende();
 }
 // Zurück in die Lobby. wahl: ID des gewählten Spiels oder null, solange der Gastgeber in der Liste ist
 function lobby(wahl){
@@ -166,6 +173,7 @@ const BELOHNUNGEN={jubel:{mood:'joy',sprueche:'joy'},kuss:{mood:'kuss',sprueche:
 const BELOHNUNG={treffer:'kuss',sieg:'tanz'};
 function belohnen(anlass,extra,vorweg){const b=BELOHNUNGEN[BELOHNUNG[anlass]];szene(b.mood,[S(b.sprueche,spruch(b.sprueche))],extra,vorweg)}
 // ---------- Trinkregeln "Wer bin ich?" ----------
+let alarmNr=Date.now();
 const schlucke=n=>`${n} ${n===1?'Schluck':'Schlucke'}`;
 function werStart(){
   const figur=$('figur').value;
@@ -219,8 +227,22 @@ function richtig(id,punkte){
   halt();const p=spieler.find(s=>s.id===id);p.punkte+=punkte;
   // Früher Treffer: mehr Schlucke zum Verteilen (3, 3, 2, 2, 1)
   const n=Math.ceil((punkte+1)/2),verteilt=spieler.length>1;
-  belohnen('treffer',{phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:verteilt?`${p.name} verteilt ${schlucke(n)}.`:''},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
-  dann(verteilt?7:3,naechsteRunde);
+  belohnen('treffer',{phase:'pause',buzzer:null,falsch:null,wert:0,trinkt:verteilt?`${p.name} verteilt ${schlucke(n)}.`:'',verteiler:verteilt?{id,n}:null},`${p.name}! ${PERSONEN[G.pid][0]} ist richtig. `);
+  if(verteilt)dann(30,()=>verteilen(id,null));else dann(3,naechsteRunde);
+}
+// ziel: ID einer anderen Person, sonst entscheidet der Zufall
+function verteilen(id,ziel){
+  const v=G.z.verteiler;if(v?.id!==id)return;
+  halt();const andere=spieler.filter(p=>p.id!==id);
+  if(!andere.length)return naechsteRunde();
+  const p=andere.find(p=>p.id===ziel)||zufall(andere),von=spieler.find(p=>p.id===id)?.name;
+  const text=von?`${schlucke(v.n)} von ${von}`:schlucke(v.n);
+  alarmNr++;G.z={...G.z,verteiler:null,trinkt:`${p.name} trinkt ${schlucke(v.n)}.`,trinker:{id:p.id,nr:alarmNr,text}};sende();
+  nach(20,naechsteRunde);
+}
+function getrunken(id){
+  if(G.z.trinker?.id!==id)return;
+  halt();G.z={...G.z,trinker:null};sende();nach(2,naechsteRunde);
 }
 function pruefe(id,antworten){
   if(G.z.phase!=='antwort'||G.z.buzzer!==id)return;
@@ -238,6 +260,8 @@ function befehl(id,m){
   if(G.z.spiel==='nie'){if(m.art==='nie')G.nie.antwort(id,m.ja);return}
   if(m.art==='buzz')buzz(id);
   if(m.art==='antwort')pruefe(id,m.liste);
+  if(m.art==='verteilen')verteilen(id,m.an);
+  if(m.art==='getrunken')getrunken(id);
 }
 const an=m=>istHost?befehl('host',m):netz?.send(m);
 
@@ -248,6 +272,8 @@ function entferne(id){
   punktestand[id]=spieler.find(p=>p.id===id)?.punkte||0;
   delete conns[id];spieler=spieler.filter(p=>p.id!==id);
   if(G.z.spiel==='nie')G.nie.weg(id);
+  if(G.z.verteiler?.id===id)verteilen(id,null);
+  if(G.z.trinker?.id===id)getrunken(id);
   if(G.z.buzzer===id){G.z.phase='hinweis';G.z.buzzer=null;halt();G.spricht=Promise.resolve(0);warten()}
   sende();
 }
@@ -323,6 +349,8 @@ $('ab18').onclick=()=>{try{localStorage.setItem('ab18','ja')}catch(e){}zeige('s-
 $('host').onclick=eroeffnen;
 $('join').onclick=()=>{$('join').disabled=true;tonStart();modellLaden();beitreten()};
 $('los').onclick=()=>{tonStart();spielStart()};
+$('zufall').onclick=()=>an({art:'verteilen',an:null});
+$('getrunken').onclick=()=>an({art:'getrunken'});
 $('neu').onclick=()=>{tonStart();spielStart()};
 const zurListe=()=>{lobby(null);zeige('s-start')};
 $('zurueck').onclick=zurListe;$('ende').onclick=zurListe;

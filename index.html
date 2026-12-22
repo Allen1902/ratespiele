@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="stil.css?v=14">
+<link rel="stylesheet" href="stil.css?v=15">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -73,6 +73,7 @@
   <div id="stage"></div>
   <p id="meldung" role="status"></p>
   <p id="trinkt" aria-live="polite" hidden></p>
+  <div id="verteilen" hidden><h2 id="verteilentitel"></h2><div id="verteilenliste"></div><button id="zufall" class="voll">Zufall entscheidet</button></div>
   <div id="bubble" aria-live="polite"></div>
   <button id="buzz" class="voll" disabled>BUZZER</button>
   <form id="antwort" hidden>
@@ -89,7 +90,13 @@
   <button id="neu" class="voll" hidden>Nochmal spielen</button>
   <button id="ende" class="voll">Zur Spieleliste</button>
 </div>
+
+<div id="alarm" role="alertdialog" aria-labelledby="alarmtitel" hidden>
+  <h1 id="alarmtitel">Du musst trinken!</h1>
+  <p id="alarmtext"></p>
+  <button id="getrunken">Getrunken</button>
+</div>
 </main>
-<script type="module" src="spiel.js?v=14"></script>
+<script type="module" src="spiel.js?v=15"></script>
 </body>
 </html>
