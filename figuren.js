@@ -1,5 +1,5 @@
 // Figuren und Animationen
-export function createFiguren(THREE,scene){
+export function createFiguren(THREE,scene,{aufMarker=false}={}){
 let mood='idle',since=0,talkUntil=0,t=0;
 const setMood=m=>{mood=m;since=t};
 const talk=sek=>{talkUntil=t*1000+sek*1000};
@@ -16,6 +16,7 @@ const limb=(r,l,m,p)=>mesh(new THREE.CapsuleGeometry(r,l,6,14),m,p,0,-l/2-r/2,0)
 const grp=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
 
 const floor=mesh(new THREE.CylinderGeometry(2.3,2.3,.1,64),mat(0xbdbdbd),scene,0,-.05,0,false);floor.receiveShadow=true;
+if(aufMarker){floor.scale.set(.7,1,.7);floor.material.transparent=true;floor.material.opacity=.55}
 const smooth=mat(0xc4c4c4),grey=mat(0x6e6e6e);
 let man,body,head,aL,aR,lL,lR,eyes,brows,mouth,mouthBase,mouthW,special,who3='prof';
 const box3=(w,h,d,m,p,x,y,z,o=false)=>mesh(new THREE.BoxGeometry(w,h,d),m,p,x,y,z,o);
@@ -131,7 +132,7 @@ function update(ms){
   flat.forEach((v,i)=>cur[i]=cur[i]===undefined?v:cur[i]+(v-cur[i])*.22);
   const[x,z,y,lean,hx,hy,hz,a0,a1,a2,b0,b1,b2,c0,c1,d0,d1,brow]=Object.values(cur);
   let d=p.face-(cur.face||0);d=Math.atan2(S(d),Math.cos(d));cur.face=(cur.face||0)+d*.18;
-  man.position.set(x,y,z);man.rotation.y=cur.face+p.spin;
+  const eng=aufMarker?.4:1;man.position.set(x*eng,y,z*eng);man.rotation.y=cur.face+p.spin;
   body.rotation.x=lean;head.rotation.set(hx,hy,hz);
   for(const[o,s0,s1,s2]of[[aL,a0,a1,a2],[aR,b0,b1,b2]]){o.a.rotation.set(s1,0,o.s*s0);o.f.rotation.x=s2}
   lL.l.rotation.x=c0;lL.k.rotation.x=c1;lR.l.rotation.x=d0;lR.k.rotation.x=d1;

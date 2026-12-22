@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js';
+import {createFiguren} from './figuren.js?v=5';
 import {L,INTRO,EXTRA} from './sprueche.js';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz} from './netz.js';
+import {sensorStart,sensorDa,createLage} from './lage.js?v=5';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>['s-start','s-lobby','s-spiel'].forEach(s=>$(s).hidden=s!==id);
@@ -44,29 +45,30 @@ async function starteAnsicht(mitAR){
   const box=$('stage'),buehne=new THREE.Group();
   if(mitAR){
     const {MindARThree}=await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
-    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind?v=4',uiScanning:'no',uiLoading:'no',uiError:'no',filterMinCF:0.0001,filterBeta:0.001,warmupTolerance:3,missTolerance:12});
-    const anker=ar.addAnchor(0),halter=new THREE.Group();
+    box.classList.add('ar');
+    for(let i=0;i<10&&!sensorDa();i++)await new Promise(r=>setTimeout(r,60));
+    // mit Lagesensor glättet lage.js, dann darf der Bildfilter schnell sein
+    const filter=sensorDa()?{filterMinCF:0.001,filterBeta:10}:{filterMinCF:0.0001,filterBeta:0.001};
+    const ar=new MindARThree({container:box,imageTargetSrc:'marker.mind?v=4',uiScanning:'no',uiLoading:'no',uiError:'no',warmupTolerance:3,missTolerance:6,...filter});
+    const anker=ar.addAnchor(0),halter=new THREE.Group(),ruhig=new THREE.Group();
     const suche=document.createElement('p');suche.id='suche';suche.textContent='Richte die Kamera auf den Marker';box.appendChild(suche);
     anker.onTargetFound=()=>suche.hidden=true;anker.onTargetLost=()=>suche.hidden=false;
-    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.24);halter.add(buehne);
-    // eigene, geglättete Lage: kleine Zitterbewegungen werden gedämpft, große folgen schnell
-    const ruhig=new THREE.Group();ruhig.add(halter);ar.scene.add(ruhig);ruhig.visible=false;
-    const ort=new THREE.Vector3(),drehung=new THREE.Quaternion(),mass=new THREE.Vector3();
-    figuren=createFiguren(THREE,buehne);
+    halter.rotation.x=Math.PI/2;halter.scale.setScalar(.2);halter.add(buehne);
+    ruhig.add(halter);ar.scene.add(ruhig);ruhig.visible=false;
+    figuren=createFiguren(THREE,buehne,{aufMarker:true});
     await ar.start();
-    const lage=new THREE.Vector3();
+    const glaetten=createLage(THREE),ort=new THREE.Vector3(),drehung=new THREE.Quaternion(),mass=new THREE.Vector3(),blick=new THREE.Vector3();
     ar.renderer.setAnimationLoop(ms=>{
-      // Figur zum Betrachter drehen
-      if(anker.group.visible){
-        anker.group.matrix.decompose(ort,drehung,mass);
-        if(!ruhig.visible){ruhig.position.copy(ort);ruhig.quaternion.copy(drehung);ruhig.scale.copy(mass);ruhig.visible=true}
-        else{
-          ruhig.position.lerp(ort,Math.min(.5,.03+ruhig.position.distanceTo(ort)/mass.x*1.2));
-          ruhig.quaternion.slerp(drehung,Math.min(.5,.03+ruhig.quaternion.angleTo(drehung)*.8));
-          ruhig.scale.lerp(mass,.05);
-        }
-      }else ruhig.visible=false;
-      if(ruhig.visible){halter.updateWorldMatrix(true,false);lage.set(0,0,0);halter.worldToLocal(lage);const ziel=Math.atan2(lage.x,lage.z),ab=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y));if(Math.abs(ab)>.25)buehne.rotation.y+=ab*.03}
+      let gemessen=null;
+      if(anker.group.visible){anker.group.matrix.decompose(ort,drehung,mass);gemessen={ort,dreh:drehung,mass:mass.x}}
+      const l=glaetten(gemessen,ms);ruhig.visible=!!l;
+      if(l){
+        ruhig.position.copy(l.ort);ruhig.quaternion.copy(l.dreh);ruhig.scale.setScalar(l.mass);
+        // Figur zum Betrachter drehen
+        halter.updateWorldMatrix(true,false);blick.set(0,0,0);halter.worldToLocal(blick);
+        const ziel=Math.atan2(blick.x,blick.z),ab=Math.atan2(Math.sin(ziel-buehne.rotation.y),Math.cos(ziel-buehne.rotation.y));
+        if(Math.abs(ab)>.25)buehne.rotation.y+=ab*.03;
+      }
       figuren.update(ms);ar.renderer.render(ar.scene,ar.camera);
     });
   }else{
@@ -89,8 +91,8 @@ function oeffneAnsicht(){
   return ansicht||(ansicht=(async()=>{
     navigator.wakeLock?.request('screen').catch(()=>{});
     const mitAR=$('ar').checked;$('meldung').textContent=mitAR?'Kamera wird gestartet ...':'';
-    try{await starteAnsicht(mitAR);$('meldung').textContent=''}
-    catch(e){console.error(e);$('stage').replaceChildren();await starteAnsicht(false);$('meldung').textContent='Die Kamera konnte nicht gestartet werden. Bitte Kamerazugriff für diese Seite erlauben. Es geht ohne Marker weiter.'}
+    try{await starteAnsicht(mitAR);$('meldung').textContent=mitAR&&!sensorDa()?'Kein Lagesensor: Die Figur kann etwas wackeln. Bitte Zugriff auf Bewegung erlauben.':''}
+    catch(e){console.error(e);$('stage').replaceChildren();$('stage').classList.remove('ar');await starteAnsicht(false);$('meldung').textContent='Die Kamera konnte nicht gestartet werden. Bitte Kamerazugriff für diese Seite erlauben. Es geht ohne Marker weiter.'}
     $('ar').disabled=true;figurJetzt='prof';
     if(zustand&&zustand.phase!=='lobby'){letzteSzene=-1;darstellen(zustand)}
   })());
@@ -260,11 +262,11 @@ async function beitreten(){
 
 // ---------- Bedienung ----------
 if(raum){$('join').hidden=false;$('wahl').hidden=true}
-$('allein').onclick=()=>{tonStart();einstellungen(false)};
-$('host').onclick=()=>{tonStart();eroeffnen()};
-$('join').onclick=()=>{$('join').disabled=true;tonStart();beitreten()};
+$('allein').onclick=()=>{tonStart();sensorStart();einstellungen(false)};
+$('host').onclick=()=>{tonStart();sensorStart();eroeffnen()};
+$('join').onclick=()=>{$('join').disabled=true;tonStart();sensorStart();beitreten()};
 $('los').onclick=async()=>{
-  $('los').disabled=true;tonStart();zeige('s-spiel');
+  $('los').disabled=true;tonStart();sensorStart();zeige('s-spiel');
   $('bubble').textContent='Gleich geht es los.';$('buzz').disabled=true;
   await oeffneAnsicht();$('los').disabled=false;spielStart();
 };
