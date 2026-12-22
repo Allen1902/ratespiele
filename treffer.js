@@ -11,7 +11,7 @@ function jubel(ctx){
   };
   [523,659,784].forEach((hz,i)=>ton(hz,i*.13,.25));[523,659,784,1047].forEach(hz=>ton(hz,.42,1.1));
 }
-// treffer: {id, nr, name, loesung, punkte} oder null. ctx nur übergeben, wenn der Ton auf diesem Handy an ist
+// treffer: {id, nr, name, loesung, punkte} oder null. ctx nur übergeben, wenn dieses Handy jubeln soll (Gastgeber)
 export function zeigeTreffer(treffer,ich,ctx){
   $('treffer').hidden=!treffer;
   if(!treffer||treffer.nr===gezeigt)return;

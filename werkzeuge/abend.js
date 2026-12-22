@@ -1,5 +1,3 @@
-// Ablauftest mit drei Handys. Vorher in /tmp/t: npm i three@0.160.0 mqtt@5.10.1 qrcode-generator@1.4.4 aedes@0.51 websocket-stream,
-// abend_broker.js dort starten und die Seite auf Port 8080 bereitstellen.
 const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const assert=require('assert');
 (async()=>{
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const fehler=[];
@@ -8,7 +6,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
    // 3D ist fuer die Ablauftests nicht noetig, nur einzelne Bilder zeichnen
    const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>raf(f),1500)});
   await c.route('https://cdn.jsdelivr.net/npm/**',r=>r.fulfill({path:N+r.request().url().split('/npm/')[1].replace(/@[\d.]+/,''),contentType:'text/javascript'}));
-  p.on('pageerror',e=>fehler.push(e.message));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&fehler.push(m.text()));
+  p.on('request',r=>/voices/.test(r.url())&&console.log('Ton',r.url().slice(21)));p.on('pageerror',e=>fehler.push(e.message));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&fehler.push(m.text()));
   await p.goto(url);return p}
  const shot=(p,n)=>p.screenshot({path:`/tmp/t/${n}.png`});
  const h=await handy('http://localhost:8080/');await shot(h,'0');
@@ -32,6 +30,23 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
   await h.click('#nieweiter');}
  await h.waitForSelector('#neu:not([hidden])');console.log('gezielt',gez,'|',await g[0].textContent('#niesatz'));await shot(h,'5');
  await h.click('#ende');await g[0].waitForSelector('#s-warten:not([hidden])');assert(/wählt/.test(await g[0].textContent('#wartetext')));
+ // Nicht lachen
+ await h.click('[data-spiel=lachen]');for(const [p,l] of [[h,'#regeln'],[g[0],'#warteregeln']]){await p.waitForFunction(l=>/kleinen Schluck/.test(document.querySelector(l).textContent),l);assert.equal(await p.locator(l+' li:visible').count(),4)}await shot(h,'x1');await shot(g[0],'x2');await h.check('input[value=l]');await h.selectOption('#runden','5');await h.click('#los');
+ for(const p of alle)await p.waitForSelector('#wasserbox:not([hidden])');await shot(h,'l1');assert(!(await g[0].isVisible('#lachlos')));
+ for(const p of alle)await p.click('#wasser');
+ for(const p of alle)await p.waitForFunction(()=>/Witz 1 von 5/.test(lachrunde.textContent)&&aufbau.textContent);
+ assert.equal(await g[0].textContent('#pointe'),'');assert(await h.isDisabled('#lachweiter'));
+ await g[1].click('#lachliste button:has-text("Berta")');await g[0].waitForSelector('#alarm:not([hidden])');assert(!(await h.isVisible('#alarm')));
+ await g[0].click('#getrunken');await g[0].waitForSelector('#alarm',{state:'hidden'});
+ await h.click('#ichlache');await h.waitForSelector('#alarm:not([hidden])');await h.click('#getrunken');
+ // versehentlich gemeldet und zurueckgenommen
+ await h.click('#lachliste button:has-text("Carla")');await g[1].waitForSelector('#alarm:not([hidden])');await h.click('#lachliste button:has-text("Carla")');await g[1].waitForSelector('#alarm',{state:'hidden'});
+ for(const p of alle)await p.waitForFunction(()=>pointe.textContent,null,{timeout:40000});await shot(g[1],'l2');console.log(await h.textContent('#aufbau'),'|',await h.textContent('#pointe'));
+ await h.click('#lachweiter');await h.waitForSelector('#wasserbox:not([hidden])');assert.equal(await h.textContent('#lachstand'),'1 von 3 sind bereit');assert(await g[1].isDisabled('#wasser'));
+ await h.click('#wasser');await g[0].click('#wasser');
+ for(let i=2;i<=5;i++){await h.waitForFunction(i=>lachrunde.textContent===`Witz ${i} von 5`&&pointe.textContent,i,{timeout:40000});await h.click('#lachweiter')}
+ await g[0].waitForSelector('#lachende:not([hidden])');assert.equal(await g[0].textContent('#lachende'),'Am standhaftesten: Carla.');console.log(await g[0].locator('#lachpunkte li').allTextContents());await shot(g[0],'l3');
+ await h.click('#ende');
  // Wer bin ich
  await h.click('[data-spiel=wer]');await h.waitForTimeout(300);assert(/Wer bin/.test(await g[0].textContent('#wartetext')));await shot(h,'6');
  await h.click('#los');

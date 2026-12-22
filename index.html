@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#050304">
 <meta name="color-scheme" content="dark">
 <title>Spieleabend</title>
-<link rel="stylesheet" href="stil.css?v=21">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="stil.css?v=23">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
@@ -34,7 +33,8 @@
 
 <section id="s-lobby" hidden>
   <h1 id="titel"></h1>
-  <p id="beschreibung"></p>
+  <h2>So geht es</h2>
+  <ol id="regeln" class="regeln"></ol>
   <button id="host" class="voll">Freunde einladen</button>
   <div id="hostbox" hidden>
     <div id="qr"></div>
@@ -43,7 +43,6 @@
   <p id="lobbyinfo" role="status"></p>
   <p id="gruppe"></p>
   <ul id="liste"></ul>
-  <label>Figur<select id="figur"><option value="lehr">Moderatorin</option><option value="prof">Professor</option><option value="gob">Goblin</option></select></label>
   <fieldset id="variante"><legend>Variante</legend></fieldset>
   <label>Runden<select id="runden"><option>5</option><option selected>10</option><option>20</option></select></label>
   <button id="los" class="voll haupt">Starten</button>
@@ -53,13 +52,14 @@
 <section id="s-warten" hidden>
   <h1>Du bist dabei. Glas voll?</h1>
   <p id="wartetext" role="status"></p>
+  <div id="wartespiel" hidden><h2>So geht es</h2><ol id="warteregeln" class="regeln"></ol></div>
   <ul id="warteliste"></ul>
 </section>
 
 <section id="s-nie" hidden>
   <div class="kopf"><span id="nierunde"></span><span id="niestand"></span></div>
   <p id="niefuer"></p>
-  <p id="niesatz" aria-live="polite"></p>
+  <p id="niesatz" class="karte" aria-live="polite"></p>
   <div id="nieknoepfe">
     <button id="nieja" class="voll">Doch, hab ich</button>
     <button id="nienein" class="voll">Noch nie</button>
@@ -73,8 +73,7 @@
 
 <section id="s-spiel" hidden>
   <div class="kopf"><span id="runde"></span><span id="wert"></span></div>
-  <div id="stage"></div>
-  <p id="meldung" role="status"></p>
+  <p id="karte" class="karte"></p>
   <p id="trinkt" aria-live="polite" hidden></p>
   <div id="verteilen" hidden><h2 id="verteilentitel"></h2><div id="verteilenliste"></div><button id="zufall" class="voll">Zufall entscheidet</button></div>
   <div id="bubble" aria-live="polite"></div>
@@ -86,7 +85,26 @@
   <button id="gilt" class="voll" hidden></button>
   <ol id="hinweise"></ol>
   <ul id="punkte"></ul>
-  <button id="stumm" aria-pressed="false">Ton auf diesem Handy</button>
+</section>
+
+<section id="s-lachen" hidden>
+  <div class="kopf"><span id="lachrunde"></span><span id="lachstand"></span></div>
+  <div id="wasserbox">
+    <h1>Wasser in den Mund</h1>
+    <p>Nur ein kleiner Schluck, am besten im Sitzen. Behaltet ihn im Mund und schaut euch an. Wer lacht, trinkt.</p>
+    <button id="wasser" class="voll haupt">Wasser ist im Mund</button>
+    <button id="lachlos" class="voll leise">Ohne Warten starten</button>
+    <p id="stimminfo">Die Stimme ist künstlich erzeugt.</p>
+  </div>
+  <div id="witzbox">
+    <p class="karte" aria-live="polite"><span id="aufbau"></span><span id="pointe"></span></p>
+    <button id="ichlache" class="voll">Ich hab gelacht</button>
+    <h2>Wer hat noch gelacht?</h2>
+    <div id="lachliste"></div>
+    <button id="lachweiter" class="voll haupt">Nächster Witz</button>
+  </div>
+  <p id="lachende" class="karte"></p>
+  <ul id="lachpunkte"></ul>
 </section>
 
 <div id="hostleiste" hidden>
@@ -107,6 +125,6 @@
   <button id="getrunken">Getrunken</button>
 </div>
 </main>
-<script type="module" src="spiel.js?v=22"></script>
+<script type="module" src="spiel.js?v=23"></script>
 </body>
 </html>

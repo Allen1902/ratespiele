@@ -61,22 +61,29 @@ fieldset label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:
 #qr{max-width:180px;margin:16px auto;padding:8px;background:color-mix(in srgb,var(--gold) 88%,var(--schwarz));border-radius:12px;box-shadow:var(--schatten)}#qr svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 #link{word-break:break-all;font-size:15px;color:var(--leise)}
 #gruppe{font-weight:700;margin-top:20px}#gruppe:empty,#lobbyinfo:empty,#info:empty,#meldung:empty{display:none}
-#beschreibung,#lobbyinfo{color:var(--leise)}
+#lobbyinfo{color:var(--leise)}
 ul{list-style:none;padding:0;margin:12px 0}
 li{border-bottom:1px solid var(--linie);padding:8px 0}
 ul li{display:flex;justify-content:space-between}
 li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lining-nums tabular-nums}
 
+/* Erklärung nach der Auswahl eines Spiels */
+.regeln{margin:0 0 24px;padding-left:28px}.regeln li{border:0;padding:5px 0}.regeln li::marker{color:var(--gold)}
+
+/* Karte für Hinweise, Sätze und Witze */
+.karte{font-family:Yeseva,Georgia,serif;font-size:33px;line-height:1.22;margin:16px 0 24px;padding:24px 22px;box-sizing:border-box;border-radius:24px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--rottief));
+  background:radial-gradient(120% 100% at 50% 0,var(--rot),var(--rottief) 60%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));box-shadow:0 20px 34px -14px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 22%,transparent);text-shadow:0 2px 6px #000a;min-height:36vh;display:grid;align-content:center;overflow-wrap:anywhere;hyphens:auto}
+#karte{min-height:26vh;font-size:29px}
+#s-lachen .karte{min-height:26vh;font-size:28px}
+#s-lachen .karte.lang{font:400 23px/1.35 Alegreya,system-ui,sans-serif}
+#pointe{color:var(--gold);margin-top:18px}#pointe:empty{display:none}
+#s-lachen [aria-pressed=true]{background:var(--lack);border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#stimminfo{color:var(--leise);font-size:16px;margin-top:28px}
+
 /* Wer bin ich? */
 .kopf{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--leise)}
-#stage{position:relative;overflow:hidden;width:100%;height:46vh;border-radius:24px;touch-action:none;z-index:0;
-  /* roter Samtvorhang im goldenen Scheinwerfer, zum Rand hin dunkel */
-  border:1px solid color-mix(in srgb,var(--gold) 55%,var(--schwarz));box-sizing:border-box;box-shadow:0 20px 34px -14px #000;
-  background:radial-gradient(44% 50% at 50% 34%,color-mix(in srgb,var(--gold) 30%,transparent),transparent),
-    radial-gradient(75% 72% at 50% 42%,transparent 12%,color-mix(in srgb,var(--schwarz) 94%,transparent)),
-    repeating-linear-gradient(90deg,var(--rottief) 0,var(--rot) 13px,color-mix(in srgb,var(--rot) 88%,var(--gold)) 18px,var(--rot) 23px,var(--rottief) 38px)}
 #trinkt,#nietrinkt{font-size:26px;line-height:1.2;text-align:center;margin:14px 0}
-#bubble{min-height:50px;margin:12px 0;padding:12px 16px;text-align:center;background:var(--tisch);border:1px solid var(--linie);border-radius:20px}
+#bubble{min-height:64px;font-size:23px;line-height:1.3;margin:12px 0;padding:12px 16px;text-align:center;background:var(--tisch);border:1px solid var(--linie);border-radius:20px}
 #bubble:empty{visibility:hidden}
 #buzz{font-size:30px;padding:16px;border-radius:44px;min-height:84px}
 #buzz:not(:disabled){color:var(--goldhell);border:2px solid var(--gold);text-shadow:0 2px 4px #000a;
@@ -87,12 +94,10 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
 #verteilen h2{margin:16px 0 4px}
 #verteilen:not([hidden])~#buzz,#verteilen:not([hidden])~#bubble,#antwort:not([hidden])~#bubble{display:none}
 #hinweise{padding-left:28px}#hinweise li::marker{color:var(--leise)}
-#stumm{width:100%}#stumm[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 
 /* Ich hab noch nie */
 #niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--lack);color:var(--gold);border:1px solid var(--gold);font-weight:700}#niefuer:empty{display:none}
-#niesatz{font-size:33px;line-height:1.22;margin:16px 0 24px;padding:24px 22px;box-sizing:border-box;border-radius:24px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--rottief));
-  background:radial-gradient(120% 100% at 50% 0,var(--rot),var(--rottief) 60%,color-mix(in srgb,var(--rot) 14%,var(--schwarz)));box-shadow:0 20px 34px -14px #000,inset 0 1px 0 color-mix(in srgb,var(--goldhell) 22%,transparent);text-shadow:0 2px 6px #000a;min-height:36vh;display:grid;align-content:center;overflow-wrap:break-word}
+
 #nieknoepfe [aria-pressed=true]{background:var(--lack);border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 #nieergebnis{margin-bottom:28px}#nietrinkt{font-size:32px}#niespruch{text-align:center}
 
