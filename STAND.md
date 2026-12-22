@@ -46,6 +46,9 @@ Alle behalten (Wunsch von Allen). Supertonic 3 über sherpa-onnx, Modell unter O
 | Neu 3 | Stimme 4, Tempo 0,98 |
 | Mann neu | Stimme 5, Tempo 1,0 |
 | Kobold | Stimme 8, Tempo 1,04, lacht über das Zeichen <laugh>, danach mit ffmpeg verfremdet |
+| Mann, tiefer und lustiger | Stimme 5, danach mit pyworld umgeformt: Höhe 0,8, Klangfarbe 0,92, Schwung 1,35 |
+| Kobold mit Helium | Kobold vor der Verfremdung, Höhe 1,85, Klangfarbe 1,42, Schwung 1,4 |
+| Kobold mit viel Helium | wie eben, Höhe 2,3, Klangfarbe 1,55 |
 | Frau A, Frau B | Stimme 2 und 4, Tempo 0,82, tiefer |
 | Mann A, Mann B | Stimme 6 und 9, Tempo 0,84 |
 | Frau C, jetzige Stimme | Piper kerstin (CC0) |
