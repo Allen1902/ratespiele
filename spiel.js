@@ -2,12 +2,12 @@ import {SPRUECHE,GRUSS,NACH} from './sprueche.js?v=23';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
-import {SPIELE,VARIANTEN,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=24';
+import {SPIELE,VARIANTEN,varianten,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=25';
 import {alarm} from './alarm.js?v=15';
 import {zeigeTreffer} from './treffer.js?v=20';
 import {starteNochNie} from './nochnie.js?v=23';
-import {stimmeBereit,sprich,stille} from './stimme.js?v=23';
-import {starteNichtLachen} from './nichtlachen.js?v=24';
+import {stimmeBereit,sprich,stille} from './stimme.js?v=25';
+import {starteNichtLachen} from './nichtlachen.js?v=25';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie','s-lachen'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&['s-spiel','s-nie','s-lachen'].includes(id))};
@@ -265,6 +265,9 @@ function spielWaehlen(spiel){
   $('titel').textContent=spiel.name;$('regeln').replaceChildren(...spiel.regeln.map(r=>li(r)));
   $('runden').parentElement.hidden=!spiel.felder.includes('runden');
   $('rundenname').textContent=spiel.nurHost?'Witze':'Runden';$('einladen').hidden=!!spiel.nurHost;
+  const vorher=document.querySelector('input[name=variante]:checked')?.value,moeglich=varianten(spiel);
+  $('variante').querySelectorAll('label').forEach(l=>l.remove());auswahl($('variante'),'variante',moeglich);
+  document.querySelector(`input[name=variante][value=${moeglich.some(([v])=>v===vorher)?vorher:'l'}]`).checked=true;
   $('variante').hidden=!spiel.felder.includes('variante');
   zeige('s-lobby');lobby(spiel.id);
 }
@@ -311,7 +314,6 @@ $('angaben').replaceChildren(...ANGABEN.map(({id,name,werte})=>{
   const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=name;f.append(l);
   return auswahl(f,id,werte);
 }));
-auswahl($('variante'),'variante',Object.entries(VARIANTEN)).querySelector('input').checked=true;
 const variante_=()=>document.querySelector('input[name=variante]:checked').value;
 $('variante').onchange=()=>{G.z.variante=variante_();sende()};
 $('spiele').replaceChildren(...SPIELE.map(s=>{

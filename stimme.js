@@ -1,5 +1,5 @@
 // Stimme für "Nicht lachen!". Sie spricht nur auf dem Handy des Gastgebers.
-// Aufnahmen: voices/witze_l.json (lustig) und witze_e.json (erotisch), {Text: mp3 als Base64}. Texte ohne Aufnahme liest das Handy selbst vor.
+// Aufnahmen: voices/witze_<Variante>.json, {Text: mp3 als Base64}. Texte ohne Aufnahme liest das Handy selbst vor.
 const geladen={};
 let aufnahmen,quelle,auftrag=0;
 const warte=sek=>new Promise(ok=>setTimeout(ok,sek*1000));
@@ -7,7 +7,7 @@ const laenge=text=>1+text.length*.07;
 
 // Direkt beim Antippen von "Starten" aufrufen, sonst bleibt das Vorlesen auf dem iPhone stumm
 export function stimmeBereit(variante){
-  aufnahmen=geladen[variante]=geladen[variante]||fetch(`voices/witze_${variante}.json?v=23`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  aufnahmen=geladen[variante]=geladen[variante]||fetch(`voices/witze_${variante}.json?v=25`).then(r=>r.ok?r.json():{}).catch(()=>({}));
   try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
 }
 export function stille(){

@@ -11,7 +11,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  const shot=(p,n)=>p.screenshot({path:`/tmp/t/${n}.png`});
  const h=await handy('http://localhost:8080/');await shot(h,'0');
  await h.click('#ab18');await h.fill('#name','Anton');await h.check('input[value=m]');await shot(h,'1');
- await h.click('[data-spiel=nie]');assert(await h.isDisabled('#los'));assert(!(await h.locator('select:visible').count()>1));
+ await h.click('[data-spiel=nie]');assert(await h.isDisabled('#los'));assert.equal(await h.locator('#variante label').count(),2);assert(!(await h.locator('select:visible').count()>1));
  await h.click('#host');await h.waitForSelector('#hostbox:not([hidden])');const url=await h.textContent('#link');console.log(url.length);
  const g=[];for(const [n,s] of [['Berta','w'],['Carla','w']]){const p=await handy(url);await p.click('#ab18');await p.fill('#name',n);await p.check(`input[value=${s}]`);await p.click('#join');await p.waitForSelector('#s-warten:not([hidden])');g.push(p)}
  await h.waitForFunction(()=>document.querySelectorAll('#liste li').length===3);await h.waitForTimeout(300);
@@ -32,7 +32,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  await h.click('#ende');await g[0].waitForSelector('#s-warten:not([hidden])');assert(/wählt/.test(await g[0].textContent('#wartetext')));
  // Nicht lachen: nur auf dem Handy des Gastgebers
  await h.click('[data-spiel=lachen]');assert(!(await h.isVisible('#einladen'))&&!(await h.isVisible('#hostbox')));assert.equal(await h.textContent('#rundenname'),'Witze');
- await h.check('input[value=l]');await h.selectOption('#runden','5');await shot(h,'x1');await h.click('#los');await h.waitForSelector('#wasserbox:not([hidden])');await shot(h,'l1');
+ assert.equal(await h.locator('#variante label').count(),3);await h.check('input[value=c]');await h.selectOption('#runden','5');await shot(h,'x1');await h.click('#los');await h.waitForSelector('#wasserbox:not([hidden])');await shot(h,'l1');
  for(const p of g)await p.waitForFunction(()=>/läuft auf dem Handy des Gastgebers/.test(wartetext.textContent)&&!document.querySelector('#s-warten').hidden&&wartespiel.hidden);await shot(g[0],'x2');
  await h.click('#lachlos');
  for(let i=1;i<=5;i++){await h.waitForFunction(i=>lachrunde.textContent===`Witz ${i} von 5`,i);assert(await h.isDisabled('#lachweiter'));assert.equal(await h.textContent('#pointe'),'');await h.waitForFunction(()=>pointe.textContent,null,{timeout:45000});

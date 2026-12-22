@@ -1,5 +1,5 @@
 // "Nicht lachen!" läuft komplett auf dem Handy des Gastgebers, die anderen hören nur zu.
-import {WITZE} from './witze.js?v=24';
+import {WITZE} from './witze.js?v=25';
 import {vorrat} from './vorrat.js?v=23';
 
 const lager=vorrat('witze-gespielt');

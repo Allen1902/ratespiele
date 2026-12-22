@@ -13,7 +13,7 @@ export const SPIELE=[
     'Jede Person antwortet geheim auf dem eigenen Handy.',
     'Wer es schon getan hat, trinkt, und alle sehen den Namen.',
     'Mit "Sag ich nicht" behältst du dein Geheimnis und trinkst nicht.']},
-  {id:'lachen',name:'Nicht lachen!',text:'Wasser in den Mund, das Handy erzählt Witze. Wer lacht, trinkt. Ein Handy reicht.',min:1,nurHost:true,felder:['variante','runden'],regeln:[
+  {id:'lachen',name:'Nicht lachen!',text:'Wasser in den Mund, das Handy erzählt Witze. Wer lacht, trinkt. Ein Handy reicht.',min:1,nurHost:true,felder:['variante','runden'],varianten:['l','c','e'],regeln:[
     'Ihr braucht nur dieses Handy. Legt es in die Mitte und stellt den Ton laut.',
     'Alle nehmen einen kleinen Schluck Wasser und behalten ihn im Mund, am besten im Sitzen.',
     'Das Handy erzählt Witze. Wer lacht, trinkt und nimmt danach neues Wasser.',
@@ -22,7 +22,9 @@ export const SPIELE=[
 
 // Varianten wählt der Gastgeber vor dem Start, sie gelten für alle. Ein Spiel nutzt sie,
 // sobald 'variante' in seinen Feldern steht.
-export const VARIANTEN={l:'Lustig',e:'Erotisch'};
+// Ein Spiel kann mit varianten eigene angeben, sonst gelten Lustig und Erotisch.
+export const VARIANTEN={l:'Lustig',c:'Chuck Norris',e:'Erotisch'};
+export const varianten=spiel=>(spiel.varianten||['l','e']).map(v=>[v,VARIANTEN[v]]);
 
 // Angaben zur Person. Weitere Angaben oder Auswahlmöglichkeiten einfach ergänzen,
 // Startbildschirm und Übertragung richten sich danach.
