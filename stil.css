@@ -56,7 +56,7 @@ fieldset label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:
 .spiel span{display:block}
 
 /* Lobby */
-#s-lobby label{display:grid;grid-template-columns:110px 1fr;align-items:center}
+#s-lobby label:not(fieldset label){display:grid;grid-template-columns:110px 1fr;align-items:center}
 #hostbox{text-align:center}
 #qr{max-width:180px;margin:16px auto;padding:8px;background:color-mix(in srgb,var(--gold) 88%,var(--schwarz));border-radius:12px;box-shadow:var(--schatten)}#qr svg{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 #link{word-break:break-all;font-size:15px;color:var(--leise)}

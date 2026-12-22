@@ -2,8 +2,12 @@
 // felder: welche Einstellungen vor dem Start erscheinen (IDs aus index.html)
 export const SPIELE=[
   {id:'wer',name:'Wer bin ich?',text:'Wer falsch rät, trinkt. Wer richtig rät, lässt trinken. Mit Moderatorin.',min:1,felder:['figur','runden']},
-  {id:'nie',name:'Ich hab noch nie',text:'Geheim gebeichtet, öffentlich getrunken. Ab 2\u00a0Personen.',min:2,felder:['runden']},
+  {id:'nie',name:'Ich hab noch nie',text:'Geheim gebeichtet, öffentlich getrunken. Ab 2\u00a0Personen.',min:2,felder:['variante','runden']},
 ];
+
+// Varianten wählt der Gastgeber vor dem Start, sie gelten für alle. Ein Spiel nutzt sie,
+// sobald 'variante' in seinen Feldern steht.
+export const VARIANTEN={l:'Lustig',e:'Erotisch'};
 
 // Angaben zur Person. Weitere Angaben oder Auswahlmöglichkeiten einfach ergänzen,
 // Startbildschirm und Übertragung richten sich danach.

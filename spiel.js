@@ -4,10 +4,10 @@ import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=14';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';
 import {gastgeberNetz,spielerNetz,neuerSchluessel} from './netz.js?v=14';
-import {SPIELE,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=16';
+import {SPIELE,VARIANTEN,ANGABEN,GRUPPEN,gruppe,pruefeAngaben} from './spiele.js?v=21';
 import {alarm} from './alarm.js?v=15';
 import {zeigeTreffer} from './treffer.js?v=20';
-import {starteNochNie} from './nochnie.js?v=14';
+import {starteNochNie} from './nochnie.js?v=22';
 
 const $=id=>document.getElementById(id);
 const zeige=id=>{['s-alter','s-start','s-lobby','s-warten','s-spiel','s-nie'].forEach(s=>$(s).hidden=s!==id);$('hostleiste').hidden=!(istHost&&(id==='s-spiel'||id==='s-nie'))};
@@ -113,7 +113,7 @@ function lobbyAnzeige(){
 function wartebild(){
   stille();zeige('s-warten');
   const spiel=SPIELE.find(s=>s.id===zustand?.wahl);
-  $('wartetext').textContent=spiel?`Gleich startet: ${spiel.name}`:'Der Gastgeber wählt ein Spiel aus.';
+  $('wartetext').textContent=spiel?`Gleich startet: ${spiel.name}${VARIANTEN[zustand.variante]?`, Variante: ${VARIANTEN[zustand.variante]}`:''}`:'Der Gastgeber wählt ein Spiel aus.';
   $('warteliste').replaceChildren(...(zustand?.spieler||[]).map(p=>li(p.name,'dabei')));
 }
 let wach=false;
@@ -158,7 +158,7 @@ function szene(mood,teile,extra={},vorweg=''){
 }
 // Zurück in die Lobby. wahl: ID des gewählten Spiels oder null, solange der Gastgeber in der Liste ist
 function lobby(wahl){
-  halt();stille();G={z:{phase:'lobby',szene:G.z.szene,wahl}};spieler.forEach(p=>p.punkte=0);sende();
+  halt();stille();G={z:{phase:'lobby',szene:G.z.szene,wahl,variante:wahl&&gewaehlt.felder.includes('variante')?variante_():null}};spieler.forEach(p=>p.punkte=0);sende();
 }
 function spielStart(){
   halt();stille();punktestand={};spieler.forEach(p=>p.punkte=0);
@@ -166,7 +166,7 @@ function spielStart(){
 }
 function nieStart(){
   G={z:{phase:'pause',szene:G.z.szene,spiel:'nie'}};
-  G.nie=starteNochNie({spieler:()=>spieler,von:+$('runden').value,gruppe:()=>gruppe(spieler),
+  G.nie=starteNochNie({spieler:()=>spieler,von:+$('runden').value,variante:variante_(),gruppe:()=>gruppe(spieler),
     zeige:z=>{G.z={...G.z,...z};sende()}});
 }
 // Belohnung bei Treffer und Sieg. Weitere Arten hier ergänzen und in BELOHNUNG auswählen.
@@ -304,6 +304,7 @@ function spielWaehlen(spiel){
   if(host)Object.assign(host,selbst);else spieler.unshift({id:'host',punkte:0,...selbst});
   $('titel').textContent=spiel.name;$('beschreibung').textContent=spiel.text;
   ['figur','runden'].forEach(f=>$(f).parentElement.hidden=!spiel.felder.includes(f));
+  $('variante').hidden=!spiel.felder.includes('variante');
   if(spiel.id==='wer')modellLaden();
   zeige('s-lobby');lobby(spiel.id);
 }
@@ -342,11 +343,17 @@ async function beitreten(){
 
 // ---------- Bedienung ----------
 const angaben_=()=>Object.fromEntries(ANGABEN.map(({id})=>[id,document.querySelector(`input[name=${id}]:checked`)?.value||'']));
+function auswahl(feld,id,werte){
+  feld.append(...werte.map(([wert,text])=>{const x=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=id;i.value=wert;x.append(i,text);return x}));
+  return feld;
+}
 $('angaben').replaceChildren(...ANGABEN.map(({id,name,werte})=>{
   const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=name;f.append(l);
-  werte.forEach(([wert,text])=>{const x=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name=id;i.value=wert;x.append(i,text);f.append(x)});
-  return f;
+  return auswahl(f,id,werte);
 }));
+auswahl($('variante'),'variante',Object.entries(VARIANTEN)).querySelector('input').checked=true;
+const variante_=()=>document.querySelector('input[name=variante]:checked').value;
+$('variante').onchange=()=>{G.z.variante=variante_();sende()};
 $('spiele').replaceChildren(...SPIELE.map(s=>{
   const b=document.createElement('button'),n=document.createElement('strong'),t=document.createElement('span');
   b.className='voll spiel';b.dataset.spiel=s.id;n.textContent=s.name;t.textContent=s.text;b.append(n,t);b.onclick=()=>spielWaehlen(s);return b;

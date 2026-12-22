@@ -18,7 +18,7 @@ const {chromium}=require('playwright');const N='/tmp/t/node_modules/';const asse
  const g=[];for(const [n,s] of [['Berta','w'],['Carla','w']]){const p=await handy(url);await p.click('#ab18');await p.fill('#name',n);await p.check(`input[value=${s}]`);await p.click('#join');await p.waitForSelector('#s-warten:not([hidden])');g.push(p)}
  await h.waitForFunction(()=>document.querySelectorAll('#liste li').length===3);await h.waitForTimeout(300);
  console.log('warten:',await g[0].textContent('#s-warten'));await shot(h,'2');assert.equal(await h.textContent('#gruppe'),'Gemischte Gruppe');
- await h.selectOption('#runden','5');await h.click('#los');
+ await h.check('input[value=e]');await g[0].waitForFunction(()=>/Variante: Erotisch/.test(wartetext.textContent));await h.selectOption('#runden','5');await h.click('#los');
  let gez=0;const alle=[h,...g];
  for(let i=1;i<=5;i++){
   for(const p of alle)await p.waitForFunction(i=>document.querySelector('#nierunde').textContent===`Runde ${i} von 5`&&document.querySelector('#nieergebnis').hidden,i);

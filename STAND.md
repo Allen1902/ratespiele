@@ -4,7 +4,7 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Anwendung "Spieleabend"
 - Trinkspiele für Erwachsene, Humor und Erotik. Rein ab 18, kein netter Ton, keine Auswahl "ohne Alkohol"
-- Live: https://allen1902.github.io/ratespiele/?v=20 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
+- Live: https://allen1902.github.io/ratespiele/?v=22 (bei Änderungen die Versionsnummern in index.html, spiel.js, figuren.js erhöhen)
 - Ohne AR, ohne Unity. Bis zu 8 Handys, Verbindung über MQTT (netz.js), verschlüsselt; der Schlüssel steht nur im QR-Code
 - Start: Abfrage ab 18, Name, weiblich oder männlich, Liste der Spiele (spiele.js). Im gewählten Spiel "Freunde einladen" (QR-Code, gilt für den ganzen Abend)
 - Design: Bar am späten Abend, Schwarz und Gold, Rot für Vorhang, Buzzer und Karten, alles sehr dunkel, Gold nur als Linie und Schrift, viel Tiefe und Kontrast (Wunsch von Allen, Freigabe steht noch aus) oben in stil.css, Schriften in schriften/ (freie Lizenz). Stimmung über Licht, Farbe und Texte
@@ -13,6 +13,8 @@ Zum Weiterarbeiten in einem neuen Chat: zuerst diese Datei lesen.
 
 ## Spiel "Ich hab noch nie" (nochnie.js, Sätze in nochnie_saetze.js)
 - Ohne Moderatorin, ab 2 Personen. Alle antworten geheim, wer Ja sagt, trinkt. "Noch nie" und "Sag ich nicht" werden nie angezeigt
+- Variante Lustig oder Erotisch: wählt der Gastgeber vor dem Start, gilt für alle. Andere Spiele können sie über 'variante' in felder (spiele.js) nutzen
+- 200 Sätze, 100 je Variante, vorläufig: Allen streicht und ergänzt noch. Gespielte Sätze wiederholen sich am selben Abend erst, wenn alle dran waren (Speicher im Gastgeberhandy, 12 Stunden)
 - Manche Sätze gelten nur für Frauen oder nur für Männer
 
 ## Spiel "Wer bin ich?"
