@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createFiguren} from './figuren.js?v=16';
+import {createFiguren} from './figuren.js?v=17';
 import {L,INTRO,EXTRA,GRUSS,ANSAGE,NACH} from './sprueche.js?v=14';
 import PERSONEN from './personen.js';
 import {passt} from './antwort.js';

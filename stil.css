@@ -1,4 +1,4 @@
-/* Bar am späten Abend. Drei Farben: Schwarz, Dunkelrot, Gold. Alles andere ist daraus gemischt. */
+/* Bar am späten Abend. Schwarz und Gold, dazu Dunkelrot nur als kleiner Akzent. Alles andere ist daraus gemischt. */
 @font-face{font-family:Yeseva;src:url(schriften/yeseva.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Alegreya;src:url(schriften/alegreya-400.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Alegreya;font-weight:700;src:url(schriften/alegreya-700.woff2) format('woff2');font-display:swap}
@@ -8,12 +8,14 @@
 html{background:var(--schwarz)}
 body{margin:0;min-height:100dvh;font-variant-numeric:lining-nums;color:var(--text);font:18px/1.4 Alegreya,system-ui,sans-serif;
   /* warmes Licht von einer Lampe über dem Tresen */
-  background:radial-gradient(120% 60vh at 50% -12vh,var(--rot),transparent) no-repeat}
+  background:radial-gradient(120% 60vh at 50% -12vh,color-mix(in srgb,var(--gold) 42%,var(--schwarz)),transparent) no-repeat}
 main{max-width:440px;margin:0 auto;padding:16px 16px max(24px,env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 h1,h2,.spiel strong,#niesatz,#buzz,#trinkt,#nietrinkt{font-family:Yeseva,Georgia,serif;font-weight:400}
-h1,.spiel strong,#trinkt,#nietrinkt,.haupt:not(:disabled){color:var(--gold)}
+h1,.spiel strong,#trinkt,#nietrinkt{color:var(--gold)}
 h1{font-size:46px;line-height:1.05;margin:28px 0 12px;text-wrap:balance}
+/* kleiner roter Akzent */
+h1::after{content:"";display:block;width:44px;height:4px;border-radius:2px;margin-top:14px;background:var(--rot)}
 h2{font-size:24px;margin:28px 0 8px}
 p{margin:8px 0;text-wrap:pretty}
 a{color:var(--gold)}
@@ -24,7 +26,7 @@ button:disabled{color:var(--leise);background:transparent;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 ::placeholder{color:var(--leise);opacity:1}
 .voll,#name,select{display:block;width:100%;margin:10px 0}
-.haupt:not(:disabled),#mikro{background:var(--rot);border-color:var(--rot)}
+.haupt:not(:disabled),#mikro{background:var(--gold);border-color:var(--gold);color:var(--schwarz)}
 .leise{background:transparent;border-color:transparent;color:var(--leise);font-weight:400}
 .zeile{display:flex;gap:8px;align-items:center;margin:8px 0}.zeile input{flex:1;min-width:0}
 
@@ -60,13 +62,13 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
 /* Wer bin ich? */
 .kopf{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--leise)}
 #stage{position:relative;overflow:hidden;width:100%;height:46vh;border-radius:24px;touch-action:none;z-index:0;
-  background:radial-gradient(75% 65% at 50% 32%,color-mix(in srgb,var(--gold) 75%,var(--rot)),var(--rot) 60%,color-mix(in srgb,var(--rot) 35%,var(--schwarz)))}
+  background:radial-gradient(75% 65% at 50% 32%,color-mix(in srgb,var(--gold) 85%,#fff),color-mix(in srgb,var(--gold) 45%,var(--schwarz)) 58%,color-mix(in srgb,var(--gold) 12%,var(--schwarz)))}
 #trinkt,#nietrinkt{font-size:26px;line-height:1.2;text-align:center;margin:14px 0}
-#bubble{min-height:50px;margin:12px 0;padding:12px 16px;text-align:center;background:var(--gold);color:var(--schwarz);border-radius:20px}
+#bubble{min-height:50px;margin:12px 0;padding:12px 16px;text-align:center;background:var(--tisch);border:1px solid var(--linie);border-radius:20px}
 #bubble:empty{visibility:hidden}
 #buzz{font-size:30px;padding:16px;border-radius:44px;min-height:84px}
-#buzz:not(:disabled){background:var(--rot);color:var(--gold);border:0;box-shadow:0 6px 0 color-mix(in srgb,var(--rot) 55%,var(--schwarz))}
-#buzz:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--rot) 55%,var(--schwarz))}
+#buzz:not(:disabled){background:var(--gold);color:var(--schwarz);border:0;box-shadow:0 6px 0 var(--rot)}
+#buzz:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--rot)}
 #buzz:disabled{font:400 18px Alegreya,system-ui,sans-serif}
 #verteilen h2{margin:16px 0 4px}
 #verteilen:not([hidden])~#buzz,#verteilen:not([hidden])~#bubble,#antwort:not([hidden])~#bubble{display:none}
@@ -74,19 +76,19 @@ li span:last-child:not(:only-child){color:var(--leise);font-variant-numeric:lini
 #stumm{width:100%}#stumm[aria-pressed=true]{background:var(--gold);color:var(--schwarz)}
 
 /* Ich hab noch nie */
-#niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--gold);color:var(--schwarz);font-weight:700}#niefuer:empty{display:none}
+#niefuer{display:inline-block;margin:16px 0 0;padding:4px 14px;border-radius:16px;background:var(--rot);color:var(--text);font-weight:700}#niefuer:empty{display:none}
 #niesatz{font-size:35px;line-height:1.2;margin:16px 0;min-height:36vh;display:grid;align-content:center;overflow-wrap:break-word}
-#nieknoepfe [aria-pressed=true]{background:var(--rot);border-color:var(--rot);color:var(--gold)}
+#nieknoepfe [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--schwarz)}
 #nieergebnis{margin-bottom:28px}#nietrinkt{font-size:32px}#niespruch{text-align:center}
 
 /* Du musst trinken: das Glas läuft voll */
-#alarm{position:fixed;inset:0;z-index:10;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz)}
-#alarm::before{content:"";position:absolute;inset:0;background:var(--rot);animation:fuellen 1.6s cubic-bezier(.3,.7,.3,1) both}
+#alarm{position:fixed;inset:0;z-index:10;overflow:hidden;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--schwarz);color:var(--schwarz)}
+#alarm::before{content:"";position:absolute;inset:0;background:var(--gold);animation:fuellen 1.6s cubic-bezier(.3,.7,.3,1) both}
 #alarm>*{position:relative}
-#alarm h1{font-size:min(16vw,64px);line-height:1;margin:0 0 16px}#alarm p{font-size:24px;margin:0 0 40px}
-#alarm button{background:var(--gold);color:var(--schwarz);border:0;min-height:64px;border-radius:32px;font-size:22px}
+#alarm h1{color:inherit;font-size:min(16vw,64px);line-height:1;margin:0 0 16px}#alarm h1::after{margin:18px auto 0}#alarm p{font-size:24px;margin:0 0 40px}
+#alarm button{background:var(--schwarz);color:var(--gold);border:0;min-height:64px;border-radius:32px;font-size:22px}
 @keyframes fuellen{from{transform:translateY(100%)}}
 /* Ohne Vibration zusätzlich blinken: höchstens ein Wechsel pro Sekunde, nur kurz */
 #alarm.blinkt::before{animation:fuellen .9s cubic-bezier(.3,.7,.3,1) both,blinken 1s steps(1) .9s 5}
-@keyframes blinken{50%{opacity:0}}
+@keyframes blinken{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){#alarm::before,#alarm.blinkt::before{animation:none}}
